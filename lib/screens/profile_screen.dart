@@ -160,7 +160,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     onTap: () {
                       Navigator.pushNamed(
                         context,
-                        AppRoutes.personalInfo,
+                          AppRoutes.personalInfo,
                       ).then((_) => _fetchProfileData());
                     },
                   ),

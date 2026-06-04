@@ -24,7 +24,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   String _normalizeImageUrl(String raw) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return '';
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://'))
+      return trimmed;
     if (trimmed.startsWith('/')) return '$_imageBaseUrl${trimmed.substring(1)}';
     return '$_imageBaseUrl$trimmed';
   }
@@ -58,10 +59,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         .replaceAll('&nbsp;', ' ')
         .trim();
     return normalized.isNotEmpty;
-  }
-
-  bool _looksLikeHtml(String value) {
-    return RegExp(r'<[a-z][\s\S]*>', caseSensitive: false).hasMatch(value);
   }
 
   String _extractTermsContent(Map<String, dynamic>? data) {
@@ -114,7 +111,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   Future<void> _openTermsAndConditions() async {
-    final response = await ApiService.instance.getStaticOrderTermsAndConditions();
+    final response = await ApiService.instance
+        .getStaticOrderTermsAndConditions();
     if (!mounted) return;
 
     final terms = _extractTermsContent(response.data);
@@ -134,10 +132,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => _ProductTermsAndConditionsScreen(
-          title:
-              response.data?['title']?.toString().trim().isNotEmpty == true
-                  ? response.data!['title'].toString().trim()
-                  : 'Terms & Conditions',
+          title: response.data?['title']?.toString().trim().isNotEmpty == true
+              ? response.data!['title'].toString().trim()
+              : 'Terms & Conditions',
           productName:
               (widget.product.warehouseProduct?.productName ??
                       widget.product.metaTitle ??
@@ -149,10 +146,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     );
   }
 
-  Widget _buildHtmlSection({
-    required String title,
-    required String? html,
-  }) {
+  Widget _buildHtmlSection({required String title, required String? html}) {
     if (!_hasDisplayableHtml(html)) {
       return const SizedBox.shrink();
     }
@@ -223,9 +217,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       metaDescription: fetched.metaDescription ?? base.metaDescription,
       metaKeywords: fetched.metaKeywords ?? base.metaKeywords,
       metaProductUrlSlug: fetched.metaProductUrlSlug ?? base.metaProductUrlSlug,
-      ecommerceShortDescription: fetched.ecommerceShortDescription ?? base.ecommerceShortDescription,
-      ecommerceFullDescription: fetched.ecommerceFullDescription ?? base.ecommerceFullDescription,
-      ecommerceTechnicalSpecification: fetched.ecommerceTechnicalSpecification ?? base.ecommerceTechnicalSpecification,
+      ecommerceShortDescription:
+          fetched.ecommerceShortDescription ?? base.ecommerceShortDescription,
+      ecommerceFullDescription:
+          fetched.ecommerceFullDescription ?? base.ecommerceFullDescription,
+      ecommerceTechnicalSpecification:
+          fetched.ecommerceTechnicalSpecification ??
+          base.ecommerceTechnicalSpecification,
       minOrderQty: fetched.minOrderQty ?? base.minOrderQty,
       maxOrderQty: fetched.maxOrderQty ?? base.maxOrderQty,
       ecommerceStatus: fetched.ecommerceStatus ?? base.ecommerceStatus,
@@ -255,7 +253,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     try {
       // Keeping roleId=4 to match your existing product list call.
-      final response = await ApiService.instance.getProductDetail(productId: productId, roleId: 4);
+      final response = await ApiService.instance.getProductDetail(
+        productId: productId,
+        roleId: 4,
+      );
 
       if (!mounted) return;
 
@@ -287,43 +288,52 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
   }
 
-  Future<void> _buyNow(BuildContext context, {required String title, required double? unitPrice}) async {
+  Future<void> _buyNow(
+    BuildContext context, {
+    required String title,
+    required double? unitPrice,
+  }) async {
     final total = unitPrice != null ? unitPrice * _quantity : null;
 
     final bool confirmed =
         (await showDialog<bool>(
-              context: context,
-              builder: (context) {
-                return AlertDialog(
-                  title: const Text('Confirm Purchase'),
-                  content: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title.isEmpty ? 'Product' : title),
-                      const SizedBox(height: 8),
-                      Text('Quantity: $_quantity'),
-                      if (total != null) ...[
-                        const SizedBox(height: 6),
-                        Text('Total: Rs ${_formatAmount(total)}'),
-                      ],
-                    ],
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context, false),
-                      child: const Text('Cancel'),
-                    ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1F8B00)),
-                      onPressed: () => Navigator.pop(context, true),
-                      child: const Text('Proceed', style: TextStyle(color: Colors.white)),
-                    ),
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              title: const Text('Confirm Purchase'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title.isEmpty ? 'Product' : title),
+                  const SizedBox(height: 8),
+                  Text('Quantity: $_quantity'),
+                  if (total != null) ...[
+                    const SizedBox(height: 6),
+                    Text('Total: Rs ${_formatAmount(total)}'),
                   ],
-                );
-              },
-            )) ==
-            true;
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF1F8B00),
+                  ),
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text(
+                    'Proceed',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                ),
+              ],
+            );
+          },
+        )) ==
+        true;
 
     if (!confirmed || !context.mounted) return;
 
@@ -344,18 +354,22 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final wp = _product.warehouseProduct;
 
     final List<String> images = <String>{
-      if ((wp?.mainProductImage ?? '').trim().isNotEmpty) _normalizeImageUrl(wp!.mainProductImage!),
+      if ((wp?.mainProductImage ?? '').trim().isNotEmpty)
+        _normalizeImageUrl(wp!.mainProductImage!),
       ...?wp?.additionalProductImages
           .where((s) => s.trim().isNotEmpty)
           .map(_normalizeImageUrl),
     }.toList();
 
-    final String title = (wp?.productName ?? _product.metaTitle ?? 'Product').trim();
+    final String title = (wp?.productName ?? _product.metaTitle ?? 'Product')
+        .trim();
     final int? stockQty = _readStockQuantity(wp);
     final bool outOfStock = stockQty != null && stockQty <= 0;
     final int minQty = _product.minOrderQty ?? 1;
     final int? apiMaxQty = _product.maxOrderQty;
-    final int resolvedMaxQty = (apiMaxQty != null && apiMaxQty < minQty) ? minQty : (apiMaxQty ?? stockQty ?? 99);
+    final int resolvedMaxQty = (apiMaxQty != null && apiMaxQty < minQty)
+        ? minQty
+        : (apiMaxQty ?? stockQty ?? 99);
     final int maxQty = outOfStock ? minQty : resolvedMaxQty;
     final double? unitPrice = _tryParseAmount(wp?.finalPrice);
 
@@ -432,8 +446,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         ),
                         onPressed: outOfStock
                             ? null
-                            : () =>
-                                _buyNow(context, title: title, unitPrice: unitPrice),
+                            : () => _buyNow(
+                                context,
+                                title: title,
+                                unitPrice: unitPrice,
+                              ),
                         child: const Text(
                           'Buy Now',
                           style: TextStyle(
@@ -475,7 +492,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       Expanded(
                         child: Text(
                           _errorMessage!,
-                          style: TextStyle(color: Colors.red.shade800, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            color: Colors.red.shade800,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       TextButton(
@@ -517,7 +537,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           images[index],
                           fit: BoxFit.contain,
                           errorBuilder: (context, error, stackTrace) =>
-                              const Center(child: Icon(Icons.broken_image, color: Colors.grey)),
+                              const Center(
+                                child: Icon(
+                                  Icons.broken_image,
+                                  color: Colors.grey,
+                                ),
+                              ),
                         ),
                       );
                     },
@@ -526,19 +551,28 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               const SizedBox(height: 16),
               Text(
                 title.isEmpty ? 'Unnamed Product' : title,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
               Row(
                 children: [
                   Text(
                     'Rs ${wp?.finalPrice ?? '0'}',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   if ((wp?.stockStatus ?? '').trim().isNotEmpty)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.green.shade50,
                         borderRadius: BorderRadius.circular(999),
@@ -558,7 +592,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               const SizedBox(height: 16),
               _buildHtmlSection(
                 title: 'About',
-                html: wp?.shortDescription ?? _product.ecommerceShortDescription,
+                html:
+                    wp?.shortDescription ?? _product.ecommerceShortDescription,
               ),
               _buildHtmlSection(
                 title: 'Description',
@@ -566,7 +601,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               ),
               _buildHtmlSection(
                 title: 'Technical Specs',
-                html: wp?.technicalSpecification ?? _product.ecommerceTechnicalSpecification,
+                html:
+                    wp?.technicalSpecification ??
+                    _product.ecommerceTechnicalSpecification,
               ),
               const SizedBox(height: 8),
               RichText(
@@ -577,9 +614,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     color: Colors.grey.shade700,
                   ),
                   children: [
-                    const TextSpan(
-                      text: 'By proceeding, you agree to our ',
-                    ),
+                    const TextSpan(text: 'By proceeding, you agree to our '),
                     TextSpan(
                       text: 'Terms & Condition',
                       style: const TextStyle(
@@ -628,7 +663,8 @@ class _ProductTermsAndConditionsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasHtml = _looksLikeHtml(termsAndConditions) &&
+    final hasHtml =
+        _looksLikeHtml(termsAndConditions) &&
         _hasDisplayableHtml(termsAndConditions);
 
     return Scaffold(

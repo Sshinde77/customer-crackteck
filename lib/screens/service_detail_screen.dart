@@ -31,19 +31,6 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
   Map<String, dynamic>? _detailData;
   RewardCoupon? _reward;
 
-  bool _hasDisplayableHtml(String value) {
-    final normalized = value
-        .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), ' ')
-        .replaceAll(RegExp(r'<[^>]*>'), ' ')
-        .replaceAll('&nbsp;', ' ')
-        .trim();
-    return normalized.isNotEmpty;
-  }
-
-  bool _looksLikeHtml(String value) {
-    return RegExp(r'<[a-z][\s\S]*>', caseSensitive: false).hasMatch(value);
-  }
-
   String _extractTermsContent(Map<String, dynamic>? data) {
     final rawContent = data?['content'];
     if (rawContent is String) {
@@ -127,12 +114,14 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
         return;
       }
 
-      final url = Uri.parse('${ApiConstants.service_detail}/$requestId').replace(
-        queryParameters: {
-          'role_id': roleId.toString(),
-          'user_id': customerId.toString(),
-        },
-      ).toString();
+      final url = Uri.parse('${ApiConstants.service_detail}/$requestId')
+          .replace(
+            queryParameters: {
+              'role_id': roleId.toString(),
+              'user_id': customerId.toString(),
+            },
+          )
+          .toString();
       final body = {
         'service_id': requestId,
         'role_id': roleId,
@@ -149,20 +138,21 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
 
       if (!mounted) return;
 
-      if (response.success && response.data != null && response.data!.isNotEmpty) {
+      if (response.success &&
+          response.data != null &&
+          response.data!.isNotEmpty) {
         final detail = response.data!;
         final nestedService =
-            _toMap(detail['service']) ?? _toMap(detail['service_detail']) ?? <String, dynamic>{};
-        final rawStatus = _pickFirstText(
-          <dynamic>[
-            detail['status'],
-            detail['request_status'],
-            detail['service_status'],
-            nestedService['status'],
-            widget.service?.status,
-          ],
-          fallback: 'unknown',
-        );
+            _toMap(detail['service']) ??
+            _toMap(detail['service_detail']) ??
+            <String, dynamic>{};
+        final rawStatus = _pickFirstText(<dynamic>[
+          detail['status'],
+          detail['request_status'],
+          detail['service_status'],
+          nestedService['status'],
+          widget.service?.status,
+        ], fallback: 'unknown');
 
         RewardCoupon? reward;
         if (_isCompletedStatus(rawStatus)) {
@@ -214,8 +204,12 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     return fallback;
   }
 
-  List<String> _resolveDiagnosis(Map<String, dynamic> detail, Map<String, dynamic> nestedService) {
-    final dynamic diagnosisNode = detail['diagnosis_list'] ??
+  List<String> _resolveDiagnosis(
+    Map<String, dynamic> detail,
+    Map<String, dynamic> nestedService,
+  ) {
+    final dynamic diagnosisNode =
+        detail['diagnosis_list'] ??
         detail['diagnosisList'] ??
         detail['diagnosis'] ??
         nestedService['diagnosis_list'] ??
@@ -226,15 +220,12 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           .map((item) {
             if (item is String) return item.trim();
             if (item is Map) {
-              return _pickFirstText(
-                [
-                  item['diagnosis'],
-                  item['name'],
-                  item['title'],
-                  item['description'],
-                ],
-                fallback: '',
-              );
+              return _pickFirstText([
+                item['diagnosis'],
+                item['name'],
+                item['title'],
+                item['description'],
+              ], fallback: '');
             }
             return _toText(item);
           })
@@ -304,9 +295,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
   }
 
   Future<void> _openTermsAndConditions(String serviceType) async {
-    final response = await ApiService.instance.getStaticServiceTermsAndConditions(
-      serviceType: _normalizeServiceType(serviceType),
-    );
+    final response = await ApiService.instance
+        .getStaticServiceTermsAndConditions(
+          serviceType: _normalizeServiceType(serviceType),
+        );
     if (!mounted) return;
 
     final terms = _extractTermsContent(response.data);
@@ -326,19 +318,15 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => _ServiceTermsAndConditionsScreen(
-          title:
-              response.data?['title']?.toString().trim().isNotEmpty == true
-                  ? response.data!['title'].toString().trim()
-                  : 'Terms & Conditions',
-          serviceName: _pickFirstText(
-            [
-              _detailData?['service_name'],
-              _detailData?['name'],
-              _detailData?['title'],
-              widget.service?.serviceName,
-            ],
-            fallback: 'Service',
-          ),
+          title: response.data?['title']?.toString().trim().isNotEmpty == true
+              ? response.data!['title'].toString().trim()
+              : 'Terms & Conditions',
+          serviceName: _pickFirstText([
+            _detailData?['service_name'],
+            _detailData?['name'],
+            _detailData?['title'],
+            widget.service?.serviceName,
+          ], fallback: 'Service'),
           termsAndConditions: terms,
         ),
       ),
@@ -349,52 +337,44 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
   Widget build(BuildContext context) {
     final Map<String, dynamic> detail = _detailData ?? <String, dynamic>{};
     final Map<String, dynamic> nestedService =
-        _toMap(detail['service']) ?? _toMap(detail['service_detail']) ?? <String, dynamic>{};
+        _toMap(detail['service']) ??
+        _toMap(detail['service_detail']) ??
+        <String, dynamic>{};
 
-    final String serviceName = _pickFirstText(
-      [
-        detail['service_name'],
-        detail['name'],
-        detail['title'],
-        nestedService['service_name'],
-        nestedService['name'],
-        widget.service?.serviceName,
-      ],
-    );
+    final String serviceName = _pickFirstText([
+      detail['service_name'],
+      detail['name'],
+      detail['title'],
+      nestedService['service_name'],
+      nestedService['name'],
+      widget.service?.serviceName,
+    ]);
 
-    final String serviceType = _pickFirstText(
-      [
-        detail['service_type'],
-        detail['type'],
-        nestedService['service_type'],
-        nestedService['type'],
-        widget.service?.serviceType,
-      ],
-    );
+    final String serviceType = _pickFirstText([
+      detail['service_type'],
+      detail['type'],
+      nestedService['service_type'],
+      nestedService['type'],
+      widget.service?.serviceType,
+    ]);
 
-    final String serviceCharge = _pickFirstText(
-      [
-        detail['service_charge'],
-        detail['amount'],
-        detail['price'],
-        nestedService['service_charge'],
-        nestedService['amount'],
-        nestedService['price'],
-        widget.service?.serviceCharge,
-      ],
-      fallback: '0.00',
-    );
+    final String serviceCharge = _pickFirstText([
+      detail['service_charge'],
+      detail['amount'],
+      detail['price'],
+      nestedService['service_charge'],
+      nestedService['amount'],
+      nestedService['price'],
+      widget.service?.serviceCharge,
+    ], fallback: '0.00');
 
-    final String rawStatus = _pickFirstText(
-      [
-        detail['status'],
-        detail['request_status'],
-        detail['service_status'],
-        nestedService['status'],
-        widget.service?.status,
-      ],
-      fallback: 'unknown',
-    );
+    final String rawStatus = _pickFirstText([
+      detail['status'],
+      detail['request_status'],
+      detail['service_status'],
+      nestedService['status'],
+      widget.service?.status,
+    ], fallback: 'unknown');
 
     final String status = rawStatus.toUpperCase();
     final bool isActive = rawStatus.toLowerCase() == 'active';
@@ -452,10 +432,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       color: Colors.grey.shade100,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Image.asset(
-                      widget.imagePath,
-                      fit: BoxFit.contain,
-                    ),
+                    child: Image.asset(widget.imagePath, fit: BoxFit.contain),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
@@ -472,13 +449,21 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                         const SizedBox(height: 6),
                         Text(
                           serviceType,
-                          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade600,
+                          ),
                         ),
                         const SizedBox(height: 10),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
-                            color: isActive ? Colors.green.shade50 : Colors.grey.shade200,
+                            color: isActive
+                                ? Colors.green.shade50
+                                : Colors.grey.shade200,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
@@ -486,7 +471,9 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
-                              color: isActive ? Colors.green.shade700 : Colors.grey.shade700,
+                              color: isActive
+                                  ? Colors.green.shade700
+                                  : Colors.grey.shade700,
                             ),
                           ),
                         ),
@@ -561,7 +548,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                 runSpacing: 8,
                 children: diagnosis.map((item) {
                   return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.blue.shade50,
                       borderRadius: BorderRadius.circular(6),
@@ -570,7 +560,11 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.check_circle, size: 14, color: Colors.blue.shade700),
+                        Icon(
+                          Icons.check_circle,
+                          size: 14,
+                          color: Colors.blue.shade700,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           item,
@@ -597,9 +591,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (_) => const RewardsScreen(),
-                      ),
+                      MaterialPageRoute(builder: (_) => const RewardsScreen()),
                     );
                   },
                   style: ElevatedButton.styleFrom(
@@ -666,7 +658,8 @@ class _ServiceTermsAndConditionsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasHtml = _looksLikeHtml(termsAndConditions) &&
+    final hasHtml =
+        _looksLikeHtml(termsAndConditions) &&
         _hasDisplayableHtml(termsAndConditions);
 
     return Scaffold(

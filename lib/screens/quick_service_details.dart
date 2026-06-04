@@ -51,7 +51,8 @@ class QuickServiceDetailsScreen extends StatefulWidget {
   const QuickServiceDetailsScreen({super.key, required this.serviceData});
 
   @override
-  State<QuickServiceDetailsScreen> createState() => _QuickServiceDetailsScreenState();
+  State<QuickServiceDetailsScreen> createState() =>
+      _QuickServiceDetailsScreenState();
 }
 
 class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
@@ -138,7 +139,8 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
     }
 
     final int projectedBytes =
-        _currentImagesBytes(targetProduct) + ImageCaptureService.safeLength(result.file!);
+        _currentImagesBytes(targetProduct) +
+        ImageCaptureService.safeLength(result.file!);
     if (projectedBytes > _maxImageBytesPerProduct) {
       await ImageCaptureService.tryDelete(result.file);
       _showSnackBar(
@@ -157,15 +159,11 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
     try {
       final roleId = await SecureStorageService.getRoleId();
       final deviceTypesUrl = roleId != null && roleId > 0
-          ? Uri.parse(ApiConstants.devicetype).replace(
-              queryParameters: {'role_id': roleId.toString()},
-            )
+          ? Uri.parse(
+              ApiConstants.devicetype,
+            ).replace(queryParameters: {'role_id': roleId.toString()})
           : Uri.parse(ApiConstants.devicetype);
-      _logApiCall(
-        'getDeviceTypes',
-        'GET',
-        deviceTypesUrl.toString(),
-      );
+      _logApiCall('getDeviceTypes', 'GET', deviceTypesUrl.toString());
       final response = await ApiService.instance.getDeviceTypes(roleId: roleId);
       if (!mounted) return;
 
@@ -204,7 +202,9 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
       return;
     }
     if (product.selectedImages.length >= _maxImagesPerProduct) {
-      _showSnackBar('Maximum $_maxImagesPerProduct images allowed per product.');
+      _showSnackBar(
+        'Maximum $_maxImagesPerProduct images allowed per product.',
+      );
       return;
     }
 
@@ -232,7 +232,8 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
 
       final File compressedImage = result.file!;
       final int projectedBytes =
-          _currentImagesBytes(product) + ImageCaptureService.safeLength(compressedImage);
+          _currentImagesBytes(product) +
+          ImageCaptureService.safeLength(compressedImage);
 
       if (projectedBytes > _maxImageBytesPerProduct) {
         _showSnackBar(
@@ -256,11 +257,16 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
     }
   }
 
-  Future<void> _selectDate(BuildContext context, ProductFormModel product) async {
+  Future<void> _selectDate(
+    BuildContext context,
+    ProductFormModel product,
+  ) async {
     final now = DateTime.now();
-    final lastDate = DateTime(now.year, now.month, now.day).subtract(
-      const Duration(days: 1),
-    );
+    final lastDate = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(const Duration(days: 1));
     final initialDate = lastDate.isAfter(DateTime(2000))
         ? lastDate
         : DateTime(2000);
@@ -286,10 +292,7 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
     unawaited(ImageCaptureService.tryDelete(removedImage));
   }
 
-  void _disposeProduct(
-    ProductFormModel product, {
-    bool deleteImages = true,
-  }) {
+  void _disposeProduct(ProductFormModel product, {bool deleteImages = true}) {
     if (deleteImages) {
       for (final image in product.selectedImages) {
         unawaited(ImageCaptureService.tryDelete(image));
@@ -311,7 +314,9 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
     if (_isAddressLoading) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please wait while we load your addresses.')),
+          const SnackBar(
+            content: Text('Please wait while we load your addresses.'),
+          ),
         );
       }
       return;
@@ -345,7 +350,9 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
       if (customerId == null || roleId == null) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('User session expired. Please login again.')),
+            const SnackBar(
+              content: Text('User session expired. Please login again.'),
+            ),
           );
         }
         return;
@@ -414,7 +421,9 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to submit request. Please try again.')),
+          const SnackBar(
+            content: Text('Failed to submit request. Please try again.'),
+          ),
         );
       }
     } finally {
@@ -439,27 +448,18 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
     return double.tryParse(cleaned);
   }
 
-  int? _tryParseInt(dynamic value) {
-    if (value == null) return null;
-    if (value is int) return value;
-    if (value is num) return value.toInt();
-    return int.tryParse(value.toString().trim());
-  }
-
   @override
   void dispose() {
     for (var product in _products) {
-      _disposeProduct(
-        product,
-        deleteImages: !_preserveSelectedImagesOnDispose,
-      );
+      _disposeProduct(product, deleteImages: !_preserveSelectedImagesOnDispose);
     }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final QuickService? service = widget.serviceData['serviceData'] as QuickService?;
+    final QuickService? service =
+        widget.serviceData['serviceData'] as QuickService?;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -503,7 +503,8 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Image.asset(
-                              widget.serviceData['image'] ?? 'assests/computer.png',
+                              widget.serviceData['image'] ??
+                                  'assests/computer.png',
                               fit: BoxFit.contain,
                             ),
                           ),
@@ -513,7 +514,9 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  service?.serviceName ?? widget.serviceData['title'] ?? 'Windows PC Display Issues',
+                                  service?.serviceName ??
+                                      widget.serviceData['title'] ??
+                                      'Windows PC Display Issues',
                                   style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
@@ -521,24 +524,39 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  service?.diagnosisList?.join(', ') ?? 'Visit charge of Rs 159 waived in final bill; spare part/repair cost extra.',
-                                  style: const TextStyle(fontSize: 10, color: Colors.grey),
+                                  service?.diagnosisList?.join(', ') ??
+                                      'Visit charge of Rs 159 waived in final bill; spare part/repair cost extra.',
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    color: Colors.grey,
+                                  ),
                                 ),
                                 const SizedBox(height: 8),
                                 Row(
                                   children: [
                                     const Text(
                                       'Starts at ',
-                                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.green),
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.green,
+                                      ),
                                     ),
                                     Text(
                                       '₹ ${service?.serviceCharge ?? "500"}',
-                                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.green),
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.green,
+                                      ),
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
                                       '(with GST)',
-                                      style: TextStyle(fontSize: 10, color: Colors.grey.shade400),
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: Colors.grey.shade400,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -550,16 +568,22 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (context) => ServiceDetailScreen(
-                                            service: service,
-                                            imagePath: widget.serviceData['image'] ?? 'assests/computer.png',
-                                          ),
+                                          builder: (context) =>
+                                              ServiceDetailScreen(
+                                                service: service,
+                                                imagePath:
+                                                    widget
+                                                        .serviceData['image'] ??
+                                                    'assests/computer.png',
+                                              ),
                                         ),
                                       );
                                     },
                                     child: const Text(
                                       'View Details',
-                                      style: TextStyle(fontWeight: FontWeight.bold),
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -571,8 +595,6 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
                     ),
 
                     const SizedBox(height: 16),
-
-                
 
                     // Add Product Button Aligned Right (Below the service summary card)
                     Align(
@@ -608,22 +630,35 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
                       width: double.infinity,
                       height: 50,
                       child: ElevatedButton(
-                        onPressed: (_isFormValid && !_isLoading) ? _submitRequest : null,
+                        onPressed: (_isFormValid && !_isLoading)
+                            ? _submitRequest
+                            : null,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: (_isFormValid && !_isLoading) ? AppColors.primary : Colors.grey.shade400,
+                          backgroundColor: (_isFormValid && !_isLoading)
+                              ? AppColors.primary
+                              : Colors.grey.shade400,
                           disabledBackgroundColor: Colors.grey.shade400,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                           elevation: 0,
                         ),
                         child: _isLoading
                             ? const SizedBox(
                                 height: 20,
                                 width: 20,
-                                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
                               )
                             : const Text(
                                 'Submit request',
-                                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                       ),
                     ),
@@ -652,7 +687,11 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
             children: [
               Text(
                 'Product ${index + 1}',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primary),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                ),
               ),
               IconButton(
                 icon: const Icon(Icons.delete_outline, color: Colors.red),
@@ -685,24 +724,25 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
               .map(
                 (type) => DropdownMenuItem<int>(
                   value: type.id,
-                  child: Text(
-                    type.deviceType,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  child: Text(type.deviceType, overflow: TextOverflow.ellipsis),
                 ),
               )
               .toList(),
-          onChanged: (_isLoading || _isDeviceTypeLoading || _deviceTypes.isEmpty)
+          onChanged:
+              (_isLoading || _isDeviceTypeLoading || _deviceTypes.isEmpty)
               ? null
               : (value) {
                   final selectedType = _findDeviceTypeById(value);
                   setState(() {
                     product.selectedDeviceTypeId = value;
-                    product.typeController.text = selectedType?.deviceType ?? '';
+                    product.typeController.text =
+                        selectedType?.deviceType ?? '';
                   });
                 },
           decoration: _inputDecoration(
-            _isDeviceTypeLoading ? 'Loading product types...' : 'Select product type',
+            _isDeviceTypeLoading
+                ? 'Loading product types...'
+                : 'Select product type',
           ),
         ),
         const SizedBox(height: 16),
@@ -766,7 +806,10 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
           enabled: !_isLoading,
           onTap: () => _selectDate(context, product),
           decoration: _inputDecoration('Select Purchase Date').copyWith(
-            suffixIcon: const Icon(Icons.calendar_today, color: AppColors.primary),
+            suffixIcon: const Icon(
+              Icons.calendar_today,
+              color: AppColors.primary,
+            ),
           ),
         ),
         const SizedBox(height: 16),
@@ -783,7 +826,9 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
 
         _buildLabel('Images'),
         InkWell(
-          onTap: (_isLoading || _isPickingImage) ? null : () => _pickImage(product),
+          onTap: (_isLoading || _isPickingImage)
+              ? null
+              : () => _pickImage(product),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
@@ -830,17 +875,17 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
                         cacheWidth: 400,
                         cacheHeight: 400,
                         filterQuality: FilterQuality.low,
-                        errorBuilder: (context, error, stackTrace) => const Icon(
-                          Icons.broken_image,
-                          color: Colors.grey,
-                        ),
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Icon(Icons.broken_image, color: Colors.grey),
                       ),
                     ),
                     Positioned(
                       top: 0,
                       right: 12,
                       child: GestureDetector(
-                        onTap: _isLoading ? null : () => _removeImage(product, imgIndex),
+                        onTap: _isLoading
+                            ? null
+                            : () => _removeImage(product, imgIndex),
                         child: Container(
                           padding: const EdgeInsets.all(4),
                           decoration: const BoxDecoration(
@@ -891,13 +936,12 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
           'role_id': roleId.toString(),
         },
       );
-      _logApiCall(
-        'getAddresses',
-        'GET',
-        addressesUrl.toString(),
-      );
+      _logApiCall('getAddresses', 'GET', addressesUrl.toString());
 
-      final response = await ApiService.instance.getAddresses(userId: userId, roleId: roleId);
+      final response = await ApiService.instance.getAddresses(
+        userId: userId,
+        roleId: roleId,
+      );
 
       if (!mounted) return;
 
@@ -909,7 +953,9 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
 
         if (nextSelectedId == null || !ids.contains(nextSelectedId)) {
           final primary = fetched.where((a) => a.isDefault).toList();
-          nextSelectedId = (primary.isNotEmpty ? primary.first.id : (fetched.isNotEmpty ? fetched.first.id : null));
+          nextSelectedId = (primary.isNotEmpty
+              ? primary.first.id
+              : (fetched.isNotEmpty ? fetched.first.id : null));
         }
 
         setState(() {
@@ -918,13 +964,17 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
         });
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(response.message ?? 'Failed to load addresses')),
+          SnackBar(
+            content: Text(response.message ?? 'Failed to load addresses'),
+          ),
         );
       }
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to load addresses. Please try again.')),
+        const SnackBar(
+          content: Text('Failed to load addresses. Please try again.'),
+        ),
       );
     } finally {
       if (mounted) {
@@ -995,7 +1045,9 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
         ),
         child: Row(
           children: [
-            const Expanded(child: Text('No address found. Please add one to continue.')),
+            const Expanded(
+              child: Text('No address found. Please add one to continue.'),
+            ),
             const SizedBox(width: 12),
             OutlinedButton.icon(
               onPressed: _isLoading ? null : _goToAddressScreen,
@@ -1041,7 +1093,8 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
       validator: (value) {
         if (_addresses.isEmpty) return null;
         if (value == null) return 'Please select an address';
-        if (value == _addAddressDropdownValue) return 'Please select an address';
+        if (value == _addAddressDropdownValue)
+          return 'Please select an address';
         return null;
       },
       decoration: _inputDecoration('Select Address'),
@@ -1053,7 +1106,11 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
       padding: const EdgeInsets.only(bottom: 8.0),
       child: Text(
         text,
-        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.black54),
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: Colors.black54,
+        ),
       ),
     );
   }
@@ -1093,13 +1150,16 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
 
   void _showSnackBar(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _openMacAddressPdf() async {
-    if (!await launchUrl(_macAddressPdfUri, mode: LaunchMode.externalApplication)) {
+    if (!await launchUrl(
+      _macAddressPdfUri,
+      mode: LaunchMode.externalApplication,
+    )) {
       _showSnackBar('Unable to open MAC address instructions PDF.');
     }
   }

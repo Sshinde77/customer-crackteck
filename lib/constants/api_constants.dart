@@ -6,7 +6,7 @@ class ApiConstants {
 
   // Current Configuration: Android Emulator
   static const String siteUrl = 'https://crackteck.co.in';
-  static const String baseUrl = 'https://crackteck.co.in/api/v1';
+  static const String baseUrl = 'https://lawngreen-toad-665270.hostingersite.com/api/v1';
   static const String staticTermsAndConditions =
       '$baseUrl/static/t_n_c_amc_remote';
   static const String staticTermsAndConditionsonsite =

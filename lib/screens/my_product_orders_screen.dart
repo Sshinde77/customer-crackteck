@@ -32,7 +32,8 @@ class _MyProductOrdersScreenState extends State<MyProductOrdersScreen> {
   String _normalizeImageUrl(String? raw) {
     final trimmed = (raw ?? '').trim();
     if (trimmed.isEmpty) return '';
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://'))
+      return trimmed;
     if (trimmed.startsWith('/')) return '$_imageBaseUrl${trimmed.substring(1)}';
     return '$_imageBaseUrl$trimmed';
   }
@@ -44,7 +45,8 @@ class _MyProductOrdersScreenState extends State<MyProductOrdersScreen> {
     });
 
     try {
-      final int roleId = (await SecureStorageService.getRoleId()) ?? AppStrings.roleId;
+      final int roleId =
+          (await SecureStorageService.getRoleId()) ?? AppStrings.roleId;
       final int? customerId = await SecureStorageService.getUserId();
       if (customerId == null) {
         setState(() {
@@ -91,7 +93,9 @@ class _MyProductOrdersScreenState extends State<MyProductOrdersScreen> {
           final productName = (item.product?.productName ?? '').trim();
           out.add(
             _OrderDisplayItem(
-              title: productName.isNotEmpty ? productName : (orderNo.isNotEmpty ? 'Order $orderNo' : 'Order'),
+              title: productName.isNotEmpty
+                  ? productName
+                  : (orderNo.isNotEmpty ? 'Order $orderNo' : 'Order'),
               imageUrl: _normalizeImageUrl(item.product?.mainProductImage),
               status: status,
               qty: item.quantity ?? order.totalItems ?? 1,
@@ -99,7 +103,8 @@ class _MyProductOrdersScreenState extends State<MyProductOrdersScreen> {
               orderId: order.id,
               orderItemId: item.id,
               productId: item.productId ?? item.product?.id,
-              rewardAvailable: item.rewardAvailable ?? order.rewardAvailable ?? false,
+              rewardAvailable:
+                  item.rewardAvailable ?? order.rewardAvailable ?? false,
               rewardClaimed: item.rewardClaimed ?? order.rewardClaimed ?? false,
             ),
           );
@@ -146,42 +151,41 @@ class _MyProductOrdersScreenState extends State<MyProductOrdersScreen> {
       body: _isLoading
           ? const AppLoadingScreen(message: 'Loading your product orders.')
           : _errorMessage != null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _errorMessage!,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.red),
-                        ),
-                        const SizedBox(height: 12),
-                        ElevatedButton(
-                          onPressed: _fetchOrders,
-                          child: const Text('Retry'),
-                        ),
-                      ],
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _errorMessage!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.red),
                     ),
-                  ),
-                )
-              : _items.isEmpty
-                  ? const Center(child: Text('No orders found'))
-                  : RefreshIndicator(
-                      onRefresh: _fetchOrders,
-                      child: ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: _items.length,
-                        itemBuilder: (context, index) => _buildOrderItem(_items[index]),
-                      ),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: _fetchOrders,
+                      child: const Text('Retry'),
                     ),
+                  ],
+                ),
+              ),
+            )
+          : _items.isEmpty
+          ? const Center(child: Text('No orders found'))
+          : RefreshIndicator(
+              onRefresh: _fetchOrders,
+              child: ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: _items.length,
+                itemBuilder: (context, index) => _buildOrderItem(_items[index]),
+              ),
+            ),
     );
   }
 
   Widget _buildOrderItem(_OrderDisplayItem item) {
     final showRewardSection = item.rewardAvailable && !item.rewardClaimed;
-    final status = item.status.isNotEmpty ? item.status : '—';
 
     return InkWell(
       borderRadius: BorderRadius.circular(12),
@@ -229,8 +233,10 @@ class _MyProductOrdersScreenState extends State<MyProductOrdersScreen> {
                   ? Image.network(
                       item.imageUrl,
                       fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) =>
-                          const Icon(Icons.image_not_supported, color: Colors.grey),
+                      errorBuilder: (context, error, stackTrace) => const Icon(
+                        Icons.image_not_supported,
+                        color: Colors.grey,
+                      ),
                     )
                   : const Icon(Icons.image, color: Colors.grey, size: 40),
             ),
@@ -251,7 +257,10 @@ class _MyProductOrdersScreenState extends State<MyProductOrdersScreen> {
                     const SizedBox(height: 4),
                     Text(
                       item.orderNumber,
-                      style: const TextStyle(fontSize: 12, color: Colors.black54),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.black54,
+                      ),
                     ),
                   ],
                   const SizedBox(height: 8),
@@ -260,7 +269,10 @@ class _MyProductOrdersScreenState extends State<MyProductOrdersScreen> {
                     const SizedBox(height: 10),
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.primary.withOpacity(0.08),
                         borderRadius: BorderRadius.circular(10),

@@ -177,10 +177,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     Color backgroundColor = Colors.red,
   }) {
     NavigationService.showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: backgroundColor,
-      ),
+      SnackBar(content: Text(message), backgroundColor: backgroundColor),
     );
   }
 
@@ -540,6 +537,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
     return null;
   }
 
+  int? _resolveAmountInPaise() {
+    final total = _resolvedTotal;
+    if (total == null || total <= 0) return null;
+    return (total * 100).round();
+  }
+
   Map<String, dynamic>? _asStringKeyedMap(dynamic value) {
     if (value is! Map) return null;
     return value.map((key, value) => MapEntry(key.toString(), value));
@@ -549,12 +552,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
     if (value == null) return null;
     final text = value.toString().trim();
     return text.isEmpty ? null : text;
-  }
-
-  int? _resolveAmountInPaise() {
-    final total = _resolvedTotal;
-    if (total == null || total <= 0) return null;
-    return (total * 100).round();
   }
 
   String? _extractRazorpayEnvironment(
@@ -978,8 +975,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
       'signature': response.signature,
     }, 'payment_success');
 
-    final backendOrderId = _pendingBackendOrderId;
-
     if (_isServicePayment && widget.pendingServiceRequestData != null) {
       final submitResponse = await _submitPendingServiceRequestAfterPayment();
       if (!mounted) return;
@@ -1000,19 +995,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
       return;
     }
 
+    final backendOrderId = _pendingBackendOrderId;
     final customerId = await SecureStorageService.getUserId();
     final roleId = (await SecureStorageService.getRoleId()) ?? 4;
-
-    if (_isServicePayment && backendOrderId == null) {
-      if (!mounted) return;
-      setState(() => _isSubmitting = false);
-      _showGlobalSnackBar(
-        'Payment successful',
-        backgroundColor: const Color(0xFF1F8B00),
-      );
-      _goToDashboard();
-      return;
-    }
 
     if (backendOrderId == null ||
         customerId == null ||
@@ -1068,6 +1053,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   void _handlePaymentError(PaymentFailureResponse response) {
     _printRazorpayErrorLog(response);
+    _pendingBackendOrderId = null;
     if (!mounted) return;
     setState(() => _isSubmitting = false);
     final message = response.message?.trim();
@@ -1662,16 +1648,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
                             subtitle: 'Pay securely with Razorpay',
                             amount: '₹ 2,500',
                           ),
-
-                          const Divider(height: 1),
-
-                          if (false)
-                            _paymentTile(
-                              index: 1,
-                              icon: Icons.payment,
-                              title: 'PhonePe',
-                              amount: '₹ 2,500',
-                            ),
                         ],
                       ),
                     ),

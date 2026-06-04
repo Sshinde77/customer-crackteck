@@ -59,7 +59,6 @@ class ServiceRequestScreen extends StatefulWidget {
     this.amcPlanData,
   });
 
-
   @override
   State<ServiceRequestScreen> createState() => _ServiceRequestScreenState();
 }
@@ -211,7 +210,8 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          submitResponse.message ?? 'Failed to submit request. Please try again.',
+          submitResponse.message ??
+              'Failed to submit request. Please try again.',
         ),
         backgroundColor: Colors.red,
       ),
@@ -230,24 +230,25 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
         final serviceType = _getServiceTypeFromTitle();
         final url = serviceType == 'quick_service'
             ? ApiConstants.quickservices
-            : Uri.parse(ApiConstants.servicesList).replace(
-                queryParameters: {'service_type': serviceType},
-              ).toString();
+            : Uri.parse(ApiConstants.servicesList)
+                  .replace(queryParameters: {'service_type': serviceType})
+                  .toString();
         final body = {'service_type': serviceType};
         _printApiLog(url, body, 'Request started');
         context
             .read<QuickServiceProvider>()
             .fetchRequestServices(serviceType: serviceType)
             .then((_) {
-          if (!mounted) return;
-          _printApiLog(
-            url,
-            body,
-            'Loaded ${context.read<QuickServiceProvider>().requestServices.length} services',
-          );
-        }).catchError((error) {
-          _printApiLog(url, body, error);
-        });
+              if (!mounted) return;
+              _printApiLog(
+                url,
+                body,
+                'Loaded ${context.read<QuickServiceProvider>().requestServices.length} services',
+              );
+            })
+            .catchError((error) {
+              _printApiLog(url, body, error);
+            });
       }
     });
   }
@@ -282,7 +283,8 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
     }
 
     final int projectedBytes =
-        _currentImagesBytes(targetProduct) + ImageCaptureService.safeLength(result.file!);
+        _currentImagesBytes(targetProduct) +
+        ImageCaptureService.safeLength(result.file!);
     if (projectedBytes > _maxImageBytesPerProduct) {
       await ImageCaptureService.tryDelete(result.file);
       _showSnackBar(
@@ -301,9 +303,9 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
     try {
       final roleId = await SecureStorageService.getRoleId();
       final url = roleId != null && roleId > 0
-          ? Uri.parse(ApiConstants.devicetype).replace(
-              queryParameters: {'role_id': roleId.toString()},
-            ).toString()
+          ? Uri.parse(ApiConstants.devicetype)
+                .replace(queryParameters: {'role_id': roleId.toString()})
+                .toString()
           : ApiConstants.devicetype;
       final body = {'role_id': roleId};
       _printApiLog(url, body, 'Request started');
@@ -356,14 +358,19 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
     return 'quick_service'; // Default
   }
 
-  Future<void> _pickImage(ServiceProductFormModel product, ImageSource source) async {
+  Future<void> _pickImage(
+    ServiceProductFormModel product,
+    ImageSource source,
+  ) async {
     if (_isPickingImage || _isLoading) return;
     if (_totalImagesCount() >= _maxTotalImages) {
       _showSnackBar('Maximum $_maxTotalImages images allowed in one request.');
       return;
     }
     if (product.selectedImages.length >= _maxImagesPerProduct) {
-      _showSnackBar('Maximum $_maxImagesPerProduct images allowed per product.');
+      _showSnackBar(
+        'Maximum $_maxImagesPerProduct images allowed per product.',
+      );
       return;
     }
 
@@ -393,7 +400,8 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
 
       final File compressedImage = result.file!;
       final int projectedBytes =
-          _currentImagesBytes(product) + ImageCaptureService.safeLength(compressedImage);
+          _currentImagesBytes(product) +
+          ImageCaptureService.safeLength(compressedImage);
 
       if (projectedBytes > _maxImageBytesPerProduct) {
         _showSnackBar(
@@ -426,7 +434,10 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
     unawaited(ImageCaptureService.tryDelete(removedImage));
   }
 
-  void _showImageSourceActionSheet(BuildContext context, ServiceProductFormModel product) {
+  void _showImageSourceActionSheet(
+    BuildContext context,
+    ServiceProductFormModel product,
+  ) {
     showModalBottomSheet(
       context: context,
       builder: (context) => SafeArea(
@@ -454,11 +465,16 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
     );
   }
 
-  Future<void> _selectDate(BuildContext context, ServiceProductFormModel product) async {
+  Future<void> _selectDate(
+    BuildContext context,
+    ServiceProductFormModel product,
+  ) async {
     final now = DateTime.now();
-    final lastDate = DateTime(now.year, now.month, now.day).subtract(
-      const Duration(days: 1),
-    );
+    final lastDate = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(const Duration(days: 1));
     final initialDate = lastDate.isAfter(DateTime(2000))
         ? lastDate
         : DateTime(2000);
@@ -516,7 +532,9 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
         allValid = false;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Please complete all required fields for Product ${i + 1}'),
+            content: Text(
+              'Please complete all required fields for Product ${i + 1}',
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -529,7 +547,9 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
     if (_isAddressLoading) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please wait while we load your addresses.')),
+          const SnackBar(
+            content: Text('Please wait while we load your addresses.'),
+          ),
         );
       }
       return;
@@ -563,7 +583,9 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
       if (customerId == null || roleId == null) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('User session expired. Please login again.')),
+            const SnackBar(
+              content: Text('User session expired. Please login again.'),
+            ),
           );
         }
         return;
@@ -576,9 +598,7 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
           'device_type_id': p.selectedDeviceTypeId,
           'model_no': p.modelNoController.text.trim(),
           'mac_address': p.macAddressController.text.trim(),
-          'sku': _isAmcRequest
-              ? ''
-              : p.selectedQuickService?.itemCode ?? '',
+          'sku': _isAmcRequest ? '' : p.selectedQuickService?.itemCode ?? '',
           'service_type_id': _isAmcRequest ? null : p.selectedQuickService?.id,
           'hsn': '', // HSN is not in UI, sending empty
           'purchase_date': p.purchaseDateController.text.trim(),
@@ -606,10 +626,12 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
           break;
         }
       }
-      final amount = _tryParseAmount(_pickFirstText([
-        selectedService?.serviceCharge,
-        widget.amcPlanData?['totalCost'],
-      ]));
+      final amount = _tryParseAmount(
+        _pickFirstText([
+          selectedService?.serviceCharge,
+          widget.amcPlanData?['totalCost'],
+        ]),
+      );
       final serviceTitle = _pickFirstText([
         selectedService?.serviceName,
         _selectedAmcPlanName,
@@ -639,7 +661,9 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to submit request. Please try again.')),
+          const SnackBar(
+            content: Text('Failed to submit request. Please try again.'),
+          ),
         );
       }
     } finally {
@@ -650,10 +674,7 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
   @override
   void dispose() {
     for (var product in _products) {
-      _disposeProduct(
-        product,
-        deleteImages: !_preserveSelectedImagesOnDispose,
-      );
+      _disposeProduct(product, deleteImages: !_preserveSelectedImagesOnDispose);
     }
     super.dispose();
   }
@@ -668,10 +689,7 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          widget.title,
-          style: const TextStyle(color: Colors.white),
-        ),
+        title: Text(widget.title, style: const TextStyle(color: Colors.white)),
       ),
       body: SafeArea(
         child: Stack(
@@ -683,8 +701,6 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                  
-
                     // Add Product Button Aligned Right
                     Align(
                       alignment: Alignment.centerRight,
@@ -706,10 +722,10 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
                       return _buildProductForm(entry.value, entry.key);
                     }),
 
-                     const SizedBox(height: 16),
-                     _buildLabel('Service Address'),
-                     _buildAddressSection(),
-                   
+                    const SizedBox(height: 16),
+                    _buildLabel('Service Address'),
+                    _buildAddressSection(),
+
                     const SizedBox(height: 32),
 
                     SizedBox(
@@ -719,17 +735,26 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
                         onPressed: _isLoading ? null : _submitRequest,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                         child: _isLoading
                             ? const SizedBox(
                                 height: 20,
                                 width: 20,
-                                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
                               )
                             : const Text(
                                 'Submit Request',
-                                style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                       ),
                     ),
@@ -767,19 +792,21 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
         return;
       }
 
-      final url = Uri.parse(ApiConstants.addresses).replace(
-        queryParameters: {
-          'user_id': userId.toString(),
-          'role_id': roleId.toString(),
-        },
-      ).toString();
-      final body = {
-        'user_id': userId,
-        'role_id': roleId,
-      };
+      final url = Uri.parse(ApiConstants.addresses)
+          .replace(
+            queryParameters: {
+              'user_id': userId.toString(),
+              'role_id': roleId.toString(),
+            },
+          )
+          .toString();
+      final body = {'user_id': userId, 'role_id': roleId};
       _printApiLog(url, body, 'Request started');
 
-      final response = await ApiService.instance.getAddresses(userId: userId, roleId: roleId);
+      final response = await ApiService.instance.getAddresses(
+        userId: userId,
+        roleId: roleId,
+      );
       _printApiLog(url, body, response);
 
       if (!mounted) return;
@@ -792,7 +819,9 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
 
         if (nextSelectedId == null || !ids.contains(nextSelectedId)) {
           final primary = fetched.where((a) => a.isDefault).toList();
-          nextSelectedId = (primary.isNotEmpty ? primary.first.id : (fetched.isNotEmpty ? fetched.first.id : null));
+          nextSelectedId = (primary.isNotEmpty
+              ? primary.first.id
+              : (fetched.isNotEmpty ? fetched.first.id : null));
         }
 
         setState(() {
@@ -801,13 +830,17 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
         });
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(response.message ?? 'Failed to load addresses')),
+          SnackBar(
+            content: Text(response.message ?? 'Failed to load addresses'),
+          ),
         );
       }
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to load addresses. Please try again.')),
+        const SnackBar(
+          content: Text('Failed to load addresses. Please try again.'),
+        ),
       );
     } finally {
       if (mounted) {
@@ -878,7 +911,9 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
         ),
         child: Row(
           children: [
-            const Expanded(child: Text('No address found. Please add one to continue.')),
+            const Expanded(
+              child: Text('No address found. Please add one to continue.'),
+            ),
             const SizedBox(width: 12),
             OutlinedButton.icon(
               onPressed: _isLoading ? null : _goToAddressScreen,
@@ -924,7 +959,8 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
       validator: (value) {
         if (_addresses.isEmpty) return null;
         if (value == null) return 'Please select an address';
-        if (value == _addAddressDropdownValue) return 'Please select an address';
+        if (value == _addAddressDropdownValue)
+          return 'Please select an address';
         return null;
       },
       decoration: _inputDecoration('Select Address'),
@@ -942,7 +978,11 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
             children: [
               Text(
                 'Product ${index + 1}',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primary),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                ),
               ),
               IconButton(
                 icon: const Icon(Icons.delete_outline, color: Colors.red),
@@ -960,10 +1000,11 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
             builder: (context, provider, child) {
               if (provider.isRequestLoading) {
                 return const Center(
-                    child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 20),
-                  child: CircularProgressIndicator(),
-                ));
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 20),
+                    child: CircularProgressIndicator(),
+                  ),
+                );
               }
 
               if (provider.requestServices.isEmpty) {
@@ -971,18 +1012,27 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
               }
 
               return DropdownButtonFormField<QuickService>(
-                initialValue: provider.requestServices.contains(product.selectedQuickService) ? product.selectedQuickService : null,
+                initialValue:
+                    provider.requestServices.contains(
+                      product.selectedQuickService,
+                    )
+                    ? product.selectedQuickService
+                    : null,
                 hint: const Text('Select Service Type'),
                 isExpanded: true,
                 items: provider.requestServices.map((service) {
                   return DropdownMenuItem<QuickService>(
-                      value: service,
-                      child: Text(
-                        service.serviceName ?? 'Unnamed Service',
-                        overflow: TextOverflow.ellipsis,
-                      ));
+                    value: service,
+                    child: Text(
+                      service.serviceName ?? 'Unnamed Service',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
                 }).toList(),
-                onChanged: _isLoading ? null : (value) => setState(() => product.selectedQuickService = value),
+                onChanged: _isLoading
+                    ? null
+                    : (value) =>
+                          setState(() => product.selectedQuickService = value),
                 decoration: _inputDecoration('Select Service Type'),
               );
             },
@@ -1011,24 +1061,25 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
               .map(
                 (type) => DropdownMenuItem<int>(
                   value: type.id,
-                  child: Text(
-                    type.deviceType,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  child: Text(type.deviceType, overflow: TextOverflow.ellipsis),
                 ),
               )
               .toList(),
-          onChanged: (_isLoading || _isDeviceTypeLoading || _deviceTypes.isEmpty)
+          onChanged:
+              (_isLoading || _isDeviceTypeLoading || _deviceTypes.isEmpty)
               ? null
               : (value) {
                   final selectedType = _findDeviceTypeById(value);
                   setState(() {
                     product.selectedDeviceTypeId = value;
-                    product.typeController.text = selectedType?.deviceType ?? '';
+                    product.typeController.text =
+                        selectedType?.deviceType ?? '';
                   });
                 },
           decoration: _inputDecoration(
-            _isDeviceTypeLoading ? 'Loading product types...' : 'Select product type',
+            _isDeviceTypeLoading
+                ? 'Loading product types...'
+                : 'Select product type',
           ),
         ),
         const SizedBox(height: 16),
@@ -1089,7 +1140,10 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
           enabled: !_isLoading,
           onTap: () => _selectDate(context, product),
           decoration: _inputDecoration('Select Purchase Date').copyWith(
-            suffixIcon: const Icon(Icons.calendar_today, color: AppColors.primary),
+            suffixIcon: const Icon(
+              Icons.calendar_today,
+              color: AppColors.primary,
+            ),
           ),
         ),
         const SizedBox(height: 16),
@@ -1152,17 +1206,17 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
                         cacheWidth: 400,
                         cacheHeight: 400,
                         filterQuality: FilterQuality.low,
-                        errorBuilder: (context, error, stackTrace) => const Icon(
-                          Icons.broken_image,
-                          color: Colors.grey,
-                        ),
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Icon(Icons.broken_image, color: Colors.grey),
                       ),
                     ),
                     Positioned(
                       top: 0,
                       right: 12,
                       child: GestureDetector(
-                        onTap: _isLoading ? null : () => _removeImage(product, imgIndex),
+                        onTap: _isLoading
+                            ? null
+                            : () => _removeImage(product, imgIndex),
                         child: Container(
                           padding: const EdgeInsets.all(4),
                           decoration: const BoxDecoration(
@@ -1204,7 +1258,13 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
               color: Colors.grey.shade100,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Center(child: Icon(Icons.miscellaneous_services, size: 40, color: Colors.grey)),
+            child: const Center(
+              child: Icon(
+                Icons.miscellaneous_services,
+                size: 40,
+                color: Colors.grey,
+              ),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1228,16 +1288,27 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
                   children: [
                     const Text(
                       'Starts at ',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primary),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
                     ),
                     Text(
                       '₹ ${service.serviceCharge ?? "0.00"}',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primary),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
                     ),
                     const SizedBox(width: 4),
                     Text(
                       '(with GST)',
-                      style: TextStyle(fontSize: 10, color: Colors.grey.shade400),
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: Colors.grey.shade400,
+                      ),
                     ),
                   ],
                 ),
@@ -1285,13 +1356,6 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
     return double.tryParse(cleaned);
   }
 
-  int? _tryParseInt(dynamic value) {
-    if (value == null) return null;
-    if (value is int) return value;
-    if (value is num) return value.toInt();
-    return int.tryParse(value.toString().trim());
-  }
-
   Widget _buildAmcPlanCard() {
     final supportType = (widget.amcPlanData?['supportType'] ?? '')
         .toString()
@@ -1319,10 +1383,7 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
         children: [
           Text(
             _selectedAmcPlanName,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           if (supportType.isNotEmpty) ...[
             const SizedBox(height: 6),
@@ -1361,7 +1422,11 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
       padding: const EdgeInsets.only(bottom: 8.0),
       child: Text(
         text,
-        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black87),
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: Colors.black87,
+        ),
       ),
     );
   }
@@ -1401,13 +1466,16 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
 
   void _showSnackBar(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _openMacAddressPdf() async {
-    if (!await launchUrl(_macAddressPdfUri, mode: LaunchMode.externalApplication)) {
+    if (!await launchUrl(
+      _macAddressPdfUri,
+      mode: LaunchMode.externalApplication,
+    )) {
       _showSnackBar('Unable to open MAC address instructions PDF.');
     }
   }
