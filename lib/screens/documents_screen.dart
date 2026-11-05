@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../constants/api_constants.dart';
 import '../constants/app_colors.dart';
 import '../provider/document_provider.dart';
 import '../widgets/app_loading_screen.dart';
@@ -21,7 +22,11 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     });
   }
 
-  Future<void> _navigateToEdit(bool isAadhar, String currentNumber, int? id) async {
+  Future<void> _navigateToEdit(
+    bool isAadhar,
+    String currentNumber,
+    int? id,
+  ) async {
     final result = await Navigator.push(
       context,
       MaterialPageRoute(
@@ -43,8 +48,6 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const String imageBaseUrl = "https://crackteck.co.in/";
-
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -54,10 +57,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Documents',
-          style: TextStyle(color: Colors.white),
-        ),
+        title: const Text('Documents', style: TextStyle(color: Colors.white)),
       ),
       body: Consumer<DocumentProvider>(
         builder: (context, provider, child) {
@@ -67,8 +67,11 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
           final aadhar = provider.aadharCard;
           final pan = provider.panCard;
-          final bool hasAadhar = aadhar?.id != null || (aadhar?.aadharNumber ?? '').trim().isNotEmpty;
-          final bool hasPan = pan?.id != null || (pan?.panNumber ?? '').trim().isNotEmpty;
+          final bool hasAadhar =
+              aadhar?.id != null ||
+              (aadhar?.aadharNumber ?? '').trim().isNotEmpty;
+          final bool hasPan =
+              pan?.id != null || (pan?.panNumber ?? '').trim().isNotEmpty;
 
           return RefreshIndicator(
             onRefresh: provider.fetchAllDocuments,
@@ -80,28 +83,37 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 children: [
                   _buildDocumentSection(
                     label: 'Aadhar no.',
-                    maskedValue: hasAadhar ? (aadhar?.aadharNumber ?? 'Not Available') : 'Not Added',
+                    maskedValue: hasAadhar
+                        ? (aadhar?.aadharNumber ?? 'Not Available')
+                        : 'Not Added',
                     frontUrl: aadhar?.aadharFrontPath != null
-                        ? "$imageBaseUrl${aadhar!.aadharFrontPath}"
+                        ? ApiConstants.resolveImageUrl(aadhar!.aadharFrontPath)
                         : null,
                     backUrl: aadhar?.aadharBackPath != null
-                        ? "$imageBaseUrl${aadhar!.aadharBackPath}"
+                        ? ApiConstants.resolveImageUrl(aadhar!.aadharBackPath)
                         : null,
                     actionText: hasAadhar ? 'Edit' : 'Add',
-                    onAction: () => _navigateToEdit(true, aadhar?.aadharNumber ?? '', aadhar?.id),
+                    onAction: () => _navigateToEdit(
+                      true,
+                      aadhar?.aadharNumber ?? '',
+                      aadhar?.id,
+                    ),
                   ),
                   const SizedBox(height: 30),
                   _buildDocumentSection(
                     label: 'PAN no.',
-                    maskedValue: hasPan ? (pan?.panNumber ?? 'Not Available') : 'Not Added',
+                    maskedValue: hasPan
+                        ? (pan?.panNumber ?? 'Not Available')
+                        : 'Not Added',
                     frontUrl: pan?.panCardFrontPath != null
-                        ? "$imageBaseUrl${pan!.panCardFrontPath}"
+                        ? ApiConstants.resolveImageUrl(pan!.panCardFrontPath)
                         : null,
                     backUrl: pan?.panCardBackPath != null
-                        ? "$imageBaseUrl${pan!.panCardBackPath}"
+                        ? ApiConstants.resolveImageUrl(pan!.panCardBackPath)
                         : null,
                     actionText: hasPan ? 'Edit' : 'Add',
-                    onAction: () => _navigateToEdit(false, pan?.panNumber ?? '', pan?.id),
+                    onAction: () =>
+                        _navigateToEdit(false, pan?.panNumber ?? '', pan?.id),
                   ),
                 ],
               ),
@@ -202,23 +214,21 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   Widget _getImageWidget(String? url) {
     if (url != null && url.isNotEmpty) {
       return Image.network(
-        url,
+        ApiConstants.resolveImageUrl(url),
         fit: BoxFit.cover,
         loadingBuilder: (context, child, loadingProgress) {
           if (loadingProgress == null) return child;
           return const Center(child: CircularProgressIndicator(strokeWidth: 2));
         },
-        errorBuilder: (context, error, stackTrace) => const Center(
-          child: Icon(Icons.broken_image, color: Colors.grey),
-        ),
+        errorBuilder: (context, error, stackTrace) =>
+            const Center(child: Icon(Icons.broken_image, color: Colors.grey)),
       );
     } else {
       return Image.network(
         'https://via.placeholder.com/150x100?text=Document',
         fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => const Center(
-          child: Icon(Icons.image, color: Colors.grey),
-        ),
+        errorBuilder: (context, error, stackTrace) =>
+            const Center(child: Icon(Icons.image, color: Colors.grey)),
       );
     }
   }

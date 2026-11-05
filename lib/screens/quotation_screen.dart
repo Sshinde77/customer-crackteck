@@ -32,7 +32,8 @@ class _QuotationScreenState extends State<QuotationScreen> {
     });
 
     try {
-      final int roleId = (await SecureStorageService.getRoleId()) ?? AppStrings.roleId;
+      final int roleId =
+          (await SecureStorageService.getRoleId()) ?? AppStrings.roleId;
       final int? customerId = await SecureStorageService.getUserId();
 
       if (customerId == null) {
@@ -67,7 +68,8 @@ class _QuotationScreenState extends State<QuotationScreen> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = 'An unexpected error occurred while loading quotations.';
+        _errorMessage =
+            'An unexpected error occurred while loading quotations.';
       });
     }
   }
@@ -83,19 +85,13 @@ class _QuotationScreenState extends State<QuotationScreen> {
         backgroundColor: AppColors.primary,
         title: const Text(
           'Quotations',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
       ),
       body: _isLoading
           ? const AppLoadingScreen(message: 'Loading your quotations.')
           : _errorMessage != null
-          ? _ErrorState(
-              message: _errorMessage!,
-              onRetry: _fetchQuotations,
-            )
+          ? _ErrorState(message: _errorMessage!, onRetry: _fetchQuotations)
           : RefreshIndicator(
               onRefresh: _fetchQuotations,
               child: quotations.isEmpty
@@ -127,10 +123,7 @@ class _QuotationScreenState extends State<QuotationScreen> {
 }
 
 class _ErrorState extends StatelessWidget {
-  const _ErrorState({
-    required this.message,
-    required this.onRetry,
-  });
+  const _ErrorState({required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;
@@ -146,16 +139,10 @@ class _ErrorState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.red,
-                fontSize: 14,
-              ),
+              style: const TextStyle(color: Colors.red, fontSize: 14),
             ),
             const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: onRetry,
-              child: const Text('Retry'),
-            ),
+            ElevatedButton(onPressed: onRetry, child: const Text('Retry')),
           ],
         ),
       ),
@@ -170,8 +157,9 @@ class _QuotationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final QuotationProduct? firstProduct =
-        quotation.products.isNotEmpty ? quotation.products.first : null;
+    final QuotationProduct? firstProduct = quotation.products.isNotEmpty
+        ? quotation.products.first
+        : null;
 
     return Card(
       elevation: 0,
@@ -291,9 +279,8 @@ class _QuotationCard extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => QuotationDetailScreen(
-                        quotationId: quotation.id,
-                      ),
+                      builder: (_) =>
+                          QuotationDetailScreen(quotationId: quotation.id),
                     ),
                   );
                 },
@@ -425,13 +412,13 @@ class _StatusBadge extends StatelessWidget {
 Color _statusColor(String status) {
   switch (status.toLowerCase()) {
     case 'approved':
-      return Colors.green;
+      return AppColors.primary;
     case 'rejected':
       return Colors.red;
     case 'pending':
       return Colors.orange;
     default:
-      return Colors.blueGrey;
+      return AppColors.primary;
   }
 }
 
@@ -496,7 +483,8 @@ class QuotationItem {
         _toMap(json['lead_details']) ??
         _toMap(json['lead_detail']);
 
-    final dynamic productNode = json['products'] ?? json['items'] ?? json['product'];
+    final dynamic productNode =
+        json['products'] ?? json['items'] ?? json['product'];
     final List<dynamic> productList = productNode is List
         ? productNode
         : productNode is Map

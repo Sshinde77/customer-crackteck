@@ -4,7 +4,6 @@ import '../constants/app_strings.dart';
 class AppRoutes {
   AppRoutes._(); // Private constructor to prevent instantiation
 
-
   //Initial Route Login Route (unified for all roles)
   static const String splash = '/';
   static const String login = '/login';
@@ -39,9 +38,10 @@ class AppRoutes {
   static const String salespersonMeeting = '/salesperson-meeting';
   static const String salespersonQuotation = '/salesperson-quotation';
   static const String salespersonProfile = '/salesperson-profile';
-  static const String SalesPersonPersonalInfoScreen = '/salesperson-personal-info';
+  static const String SalesPersonPersonalInfoScreen =
+      '/salesperson-personal-info';
   static const String SalesPersonAttendanceScreen = '/salesperson-attendance';
-  static const  String TaskViewAll = '/Task-Viewall';
+  static const String TaskViewAll = '/Task-Viewall';
   static const String salesoverview = '/sales-overview-screen';
   static const String newfollowupscreen = '/new-followup-screen';
   static const String salespersonNewQuotation = '/salesperson-new-quotation';
@@ -56,5 +56,5 @@ class AppRoutes {
 /// Route arguments for passing data between screens
 class LoginArguments {
   final int roleId;
-  LoginArguments({ this.roleId =AppStrings.roleId});
+  LoginArguments({this.roleId = AppStrings.roleId});
 }

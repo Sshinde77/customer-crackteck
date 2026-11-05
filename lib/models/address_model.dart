@@ -31,7 +31,10 @@ class AddressModel {
       state: json['state'] ?? '',
       country: json['country'] ?? '',
       pincode: json['pincode'] ?? '',
-      isDefault: json['is_primary'] == 'yes' || json['is_default'] == 1 || json['is_default'] == true,
+      isDefault:
+          json['is_primary'] == 'yes' ||
+          json['is_default'] == 1 ||
+          json['is_default'] == true,
     );
   }
 

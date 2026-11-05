@@ -462,7 +462,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: isActive
-                                ? Colors.green.shade50
+                                ? AppColors.primarySurface
                                 : Colors.grey.shade200,
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -472,7 +472,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                               color: isActive
-                                  ? Colors.green.shade700
+                                  ? AppColors.primary
                                   : Colors.grey.shade700,
                             ),
                           ),
@@ -553,9 +553,11 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.blue.shade50,
+                      color: AppColors.primarySurface,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: Colors.blue.shade200),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.18),
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -563,7 +565,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                         Icon(
                           Icons.check_circle,
                           size: 14,
-                          color: Colors.blue.shade700,
+                          color: AppColors.primary,
                         ),
                         const SizedBox(width: 4),
                         Text(
@@ -571,7 +573,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: Colors.blue.shade700,
+                            color: AppColors.primary,
                           ),
                         ),
                       ],
@@ -595,7 +597,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1A73E8),
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
@@ -678,9 +680,11 @@ class _ServiceTermsAndConditionsScreen extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.green.shade50,
+                color: AppColors.primarySurface,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.green.shade100),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.12),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'login.dart';
 import 'services/api_service.dart';
 import 'models/api_response.dart';
+import 'constants/app_colors.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -24,7 +25,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   bool agreeTerms = false;
   bool isLoading = false;
 
-  static const Color green = Color(0xFF1F8B00);
+  static const Color green = AppColors.primary;
   static const List<String> genders = ["Male", "Female", "Other"];
 
   @override
@@ -60,7 +61,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
         'role_id': '4', // Default for customer
       };
 
-      final ApiResponse response = await ApiService.instance.signup(fields: fields);
+      final ApiResponse response = await ApiService.instance.signup(
+        fields: fields,
+      );
 
       if (!mounted) return;
 
@@ -71,16 +74,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
         // Navigate to Login screen after successful signup
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(
-            builder: (context) => LoginScreen(
-              roleId: 4,
-            ),
-          ),
+          MaterialPageRoute(builder: (context) => LoginScreen(roleId: 4)),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(response.message ?? "Signup failed. Please try again."),
+            content: Text(
+              response.message ?? "Signup failed. Please try again.",
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -123,14 +124,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   hint: "First Name",
                   controller: firstNameCtrl,
                   validator: (v) =>
-                  v!.isEmpty ? "Please enter first name" : null,
+                      v!.isEmpty ? "Please enter first name" : null,
                 ),
 
                 _inputField(
                   hint: "Last Name",
                   controller: lastNameCtrl,
                   validator: (v) =>
-                  v!.isEmpty ? "Please enter last name" : null,
+                      v!.isEmpty ? "Please enter last name" : null,
                 ),
 
                 _inputField(
@@ -142,7 +143,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     child: Text("+91"),
                   ),
                   validator: (v) =>
-                  v!.length != 10 ? "Enter valid 10-digit number" : null,
+                      v!.length != 10 ? "Enter valid 10-digit number" : null,
                 ),
 
                 _inputField(
@@ -154,7 +155,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       return "Please enter email";
                     }
                     final emailRegex = RegExp(
-                        r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+                      r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                    );
                     if (!emailRegex.hasMatch(v)) {
                       return "Enter valid email";
                     }
@@ -182,8 +184,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   value: selectedGender,
                   items: genders,
                   onChanged: (val) => setState(() => selectedGender = val),
-                  validator: (v) =>
-                  v == null ? "Please select gender" : null,
+                  validator: (v) => v == null ? "Please select gender" : null,
                 ),
 
                 Row(
@@ -191,14 +192,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     Checkbox(
                       value: agreeTerms,
                       activeColor: green,
-                      onChanged: (v) =>
-                          setState(() => agreeTerms = v!),
+                      onChanged: (v) => setState(() => agreeTerms = v!),
                     ),
                     const Expanded(
                       child: Text(
                         "I agree to the terms and conditions",
-                        style:
-                        TextStyle(fontSize: 13, color: Colors.black54),
+                        style: TextStyle(fontSize: 13, color: Colors.black54),
                       ),
                     ),
                   ],
@@ -275,10 +274,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
         decoration: InputDecoration(
           hintText: hint,
           prefixIcon: prefix,
-          contentPadding:
-          const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          border:
-          OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 14,
+          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
             borderSide: const BorderSide(color: Colors.black12),
@@ -307,18 +307,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
         onChanged: onChanged,
         decoration: InputDecoration(
           hintText: hint,
-          contentPadding:
-          const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          border:
-          OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 14,
+          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
             borderSide: const BorderSide(color: Colors.black12),
           ),
         ),
         items: items
-            .map((e) =>
-            DropdownMenuItem(value: e, child: Text(e)))
+            .map((e) => DropdownMenuItem(value: e, child: Text(e)))
             .toList(),
       ),
     );

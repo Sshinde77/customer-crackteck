@@ -7,10 +7,7 @@ import '../services/api_service.dart';
 import '../widgets/app_loading_screen.dart';
 
 class MyAmcServiceDetailScreen extends StatefulWidget {
-  const MyAmcServiceDetailScreen({
-    super.key,
-    required this.amcId,
-  });
+  const MyAmcServiceDetailScreen({super.key, required this.amcId});
 
   final int amcId;
 
@@ -137,12 +134,12 @@ class _MyAmcServiceDetailScreenState extends State<MyAmcServiceDetailScreen> {
 
   Color _statusColor(String status) {
     final normalized = status.trim().toLowerCase();
-    if (normalized.contains('completed')) return Colors.green;
-    if (normalized.contains('active')) return Colors.green;
-    if (normalized.contains('scheduled')) return Colors.blue;
+    if (normalized.contains('completed')) return AppColors.primary;
+    if (normalized.contains('active')) return AppColors.primary;
+    if (normalized.contains('scheduled')) return AppColors.primary;
     if (normalized.contains('expired')) return Colors.red;
     if (normalized.contains('pending')) return Colors.orange;
-    return Colors.blueGrey;
+    return AppColors.primary;
   }
 
   String _toDisplayCase(String? raw) {
@@ -153,7 +150,8 @@ class _MyAmcServiceDetailScreenState extends State<MyAmcServiceDetailScreen> {
         .split(RegExp(r'[_\s-]+'))
         .where((part) => part.isNotEmpty)
         .map(
-          (part) => '${part[0].toUpperCase()}${part.substring(1).toLowerCase()}',
+          (part) =>
+              '${part[0].toUpperCase()}${part.substring(1).toLowerCase()}',
         )
         .join(' ');
   }
@@ -164,10 +162,7 @@ class _MyAmcServiceDetailScreenState extends State<MyAmcServiceDetailScreen> {
       backgroundColor: const Color(0xFFF4F7FB),
       appBar: AppBar(
         backgroundColor: AppColors.primary,
-        title: const Text(
-          'AMC Details',
-          style: TextStyle(color: Colors.white),
-        ),
+        title: const Text('AMC Details', style: TextStyle(color: Colors.white)),
       ),
       body: _buildBody(),
     );
@@ -187,10 +182,7 @@ class _MyAmcServiceDetailScreenState extends State<MyAmcServiceDetailScreen> {
             children: [
               const Icon(Icons.error_outline, color: Colors.red, size: 56),
               const SizedBox(height: 16),
-              Text(
-                _errorMessage!,
-                textAlign: TextAlign.center,
-              ),
+              Text(_errorMessage!, textAlign: TextAlign.center),
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _fetchAmcDetail,
@@ -269,7 +261,7 @@ class _MyAmcServiceDetailScreenState extends State<MyAmcServiceDetailScreen> {
           colors: [
             AppColors.primary,
             AppColors.primary.withValues(alpha: 0.86),
-            const Color(0xFF1B365D),
+            AppColors.primary.withValues(alpha: 0.86),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -464,7 +456,7 @@ class _MyAmcServiceDetailScreenState extends State<MyAmcServiceDetailScreen> {
         label: 'Completed Visits',
         value: completedCount.toString(),
         icon: Icons.task_alt_outlined,
-        color: Colors.green,
+        color: AppColors.primary,
       ),
       _DetailStatItem(
         label: 'Scheduled Visits',
@@ -499,10 +491,8 @@ class _MyAmcServiceDetailScreenState extends State<MyAmcServiceDetailScreen> {
               runSpacing: spacing,
               children: stats
                   .map(
-                    (item) => SizedBox(
-                      width: itemWidth,
-                      child: _buildStatTile(item),
-                    ),
+                    (item) =>
+                        SizedBox(width: itemWidth, child: _buildStatTile(item)),
                   )
                   .toList(),
             );
@@ -550,10 +540,7 @@ class _MyAmcServiceDetailScreenState extends State<MyAmcServiceDetailScreen> {
           const SizedBox(height: 4),
           Text(
             item.value,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-            ),
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
           ),
         ],
       ),
@@ -575,7 +562,7 @@ class _MyAmcServiceDetailScreenState extends State<MyAmcServiceDetailScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.green.withValues(alpha: 0.12),
+                color: AppColors.primary.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(30),
               ),
               child: Text(
@@ -583,7 +570,7 @@ class _MyAmcServiceDetailScreenState extends State<MyAmcServiceDetailScreen> {
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: Colors.green,
+                  color: AppColors.primary,
                 ),
               ),
             ),
@@ -604,8 +591,9 @@ class _MyAmcServiceDetailScreenState extends State<MyAmcServiceDetailScreen> {
     final statusColor = _statusColor(meeting.status ?? '');
     final remarks = (meeting.remarks ?? '').trim();
     final report = (meeting.report ?? '').trim();
-    final visitNumber =
-        meeting.visitsCount == null ? 'Visit' : 'Visit ${meeting.visitsCount}';
+    final visitNumber = meeting.visitsCount == null
+        ? 'Visit'
+        : 'Visit ${meeting.visitsCount}';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -656,10 +644,7 @@ class _MyAmcServiceDetailScreenState extends State<MyAmcServiceDetailScreen> {
                       const SizedBox(height: 4),
                       Text(
                         'Completed on ${_formatDateTime(meeting.completedAt)}',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.grey[600],
-                        ),
+                        style: TextStyle(fontSize: 13, color: Colors.grey[600]),
                       ),
                     ],
                   ),

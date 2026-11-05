@@ -196,7 +196,7 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
           content: Text(
             submitResponse.message ?? 'Service request submitted successfully',
           ),
-          backgroundColor: const Color(0xFF1F8B00),
+          backgroundColor: AppColors.primary,
         ),
       );
       Navigator.pushNamedAndRemoveUntil(

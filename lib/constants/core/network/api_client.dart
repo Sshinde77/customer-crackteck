@@ -1,9 +1,13 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
+import '../../../services/api_logging_client.dart';
+
 class ApiClient {
+  static final http.Client _httpClient = ApiLoggingClient(http.Client());
+
   static Future<dynamic> get(String url, {String? token}) async {
-    final response = await http.get(
+    final response = await _httpClient.get(
       Uri.parse(url),
       headers: {
         "Content-Type": "application/json",

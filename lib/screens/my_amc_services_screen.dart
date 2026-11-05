@@ -106,10 +106,10 @@ class _MyAmcServicesScreenState extends State<MyAmcServicesScreen> {
 
   Color _statusColor(String status) {
     final normalized = status.trim().toLowerCase();
-    if (normalized.contains('active')) return Colors.green;
+    if (normalized.contains('active')) return AppColors.primary;
     if (normalized.contains('expired')) return Colors.red;
     if (normalized.contains('pending')) return Colors.orange;
-    return Colors.blueGrey;
+    return AppColors.primary;
   }
 
   String _toDisplayCase(String? raw) {
@@ -120,7 +120,8 @@ class _MyAmcServicesScreenState extends State<MyAmcServicesScreen> {
         .split(RegExp(r'[_\s-]+'))
         .where((part) => part.isNotEmpty)
         .map(
-          (part) => '${part[0].toUpperCase()}${part.substring(1).toLowerCase()}',
+          (part) =>
+              '${part[0].toUpperCase()}${part.substring(1).toLowerCase()}',
         )
         .join(' ');
   }
@@ -138,9 +139,7 @@ class _MyAmcServicesScreenState extends State<MyAmcServicesScreen> {
 
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => MyAmcServiceDetailScreen(amcId: amcId),
-      ),
+      MaterialPageRoute(builder: (_) => MyAmcServiceDetailScreen(amcId: amcId)),
     );
   }
 
@@ -173,15 +172,9 @@ class _MyAmcServicesScreenState extends State<MyAmcServicesScreen> {
             children: [
               const Icon(Icons.error_outline, color: Colors.red, size: 56),
               const SizedBox(height: 16),
-              Text(
-                _errorMessage!,
-                textAlign: TextAlign.center,
-              ),
+              Text(_errorMessage!, textAlign: TextAlign.center),
               const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: _fetchAmcs,
-                child: const Text('Retry'),
-              ),
+              ElevatedButton(onPressed: _fetchAmcs, child: const Text('Retry')),
             ],
           ),
         ),
@@ -212,10 +205,7 @@ class _MyAmcServicesScreenState extends State<MyAmcServicesScreen> {
               const Expanded(
                 child: Text(
                   'Your AMC Plans',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                 ),
               ),
               Text(
@@ -231,10 +221,7 @@ class _MyAmcServicesScreenState extends State<MyAmcServicesScreen> {
           const SizedBox(height: 6),
           Text(
             'Track request details, visit counts, and plan pricing in one view.',
-            style: TextStyle(
-              fontSize: 13,
-              color: Colors.grey[600],
-            ),
+            style: TextStyle(fontSize: 13, color: Colors.grey[600]),
           ),
           const SizedBox(height: 14),
           ..._amcs.map(_buildAmcCard),
@@ -262,7 +249,7 @@ class _MyAmcServicesScreenState extends State<MyAmcServicesScreen> {
           colors: [
             AppColors.primary,
             AppColors.primary.withValues(alpha: 0.86),
-            const Color(0xFF1B365D),
+            AppColors.primary.withValues(alpha: 0.86),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -290,11 +277,7 @@ class _MyAmcServicesScreenState extends State<MyAmcServicesScreen> {
           const SizedBox(height: 6),
           const Text(
             'A cleaner view of your AMC requests, service visits, and plan value.',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 14,
-              height: 1.4,
-            ),
+            style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.4),
           ),
           const SizedBox(height: 18),
           Row(

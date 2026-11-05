@@ -101,10 +101,9 @@ class RewardLocalService {
   Future<RewardCoupon> markRewardScratched(String rewardId) async {
     await ensureInitialized();
 
-    final existingReward = rewardsListenable.value.cast<RewardCoupon?>().firstWhere(
-          (reward) => reward?.id == rewardId,
-          orElse: () => null,
-        );
+    final existingReward = rewardsListenable.value
+        .cast<RewardCoupon?>()
+        .firstWhere((reward) => reward?.id == rewardId, orElse: () => null);
     if (existingReward == null) {
       throw StateError('Reward not found for id $rewardId');
     }
@@ -212,11 +211,7 @@ class RewardLocalService {
 
     return decoded
         .whereType<Map>()
-        .map(
-          (item) => RewardCoupon.fromJson(
-            Map<String, dynamic>.from(item),
-          ),
-        )
+        .map((item) => RewardCoupon.fromJson(Map<String, dynamic>.from(item)))
         .toList();
   }
 

@@ -31,16 +31,14 @@ class _SplashScreenState extends State<SplashScreen> {
           ? NavigationService.resolveHomeRoute(roleId: roleId)
           : AppRoutes.login;
 
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        nextRoute,
-        (route) => false,
-      );
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil(nextRoute, (route) => false);
     } catch (_) {
       if (!mounted) return;
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        AppRoutes.login,
-        (route) => false,
-      );
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
     }
   }
 

@@ -5,8 +5,8 @@ class CompanyDetailsResponse {
 
   factory CompanyDetailsResponse.fromJson(Map<String, dynamic> json) {
     return CompanyDetailsResponse(
-      companyDetails: json['company_details'] != null 
-          ? CompanyDetails.fromJson(json['company_details']) 
+      companyDetails: json['company_details'] != null
+          ? CompanyDetails.fromJson(json['company_details'])
           : null,
     );
   }
@@ -44,7 +44,9 @@ class CompanyDetails {
   factory CompanyDetails.fromJson(Map<String, dynamic> json) {
     return CompanyDetails(
       id: json['id'],
-      customerId: json['customer_id'] is String ? int.tryParse(json['customer_id']) : json['customer_id'],
+      customerId: json['customer_id'] is String
+          ? int.tryParse(json['customer_id'])
+          : json['customer_id'],
       companyName: json['company_name'],
       compAddress1: json['comp_address1'],
       compAddress2: json['comp_address2'],

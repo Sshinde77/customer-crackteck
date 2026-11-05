@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../constants/app_colors.dart';
+import '../constants/api_constants.dart';
 import '../constants/core/secure_storage_service.dart';
 import '../services/api_service.dart';
 import '../widgets/app_loading_screen.dart';
@@ -15,7 +16,6 @@ class WorkProgressTrackerScreen extends StatefulWidget {
 }
 
 class _WorkProgressTrackerScreenState extends State<WorkProgressTrackerScreen> {
-  static const String _imageBaseUrl = 'https://crackteck.co.in/';
   bool _didReadArgs = false;
   bool _isLoading = true;
   String? _errorMessage;
@@ -102,7 +102,10 @@ class _WorkProgressTrackerScreenState extends State<WorkProgressTrackerScreen> {
     return fallback;
   }
 
-  Map<String, dynamic>? _findNestedMapByKeys(dynamic source, List<String> keys) {
+  Map<String, dynamic>? _findNestedMapByKeys(
+    dynamic source,
+    List<String> keys,
+  ) {
     if (source is Map) {
       for (final key in keys) {
         final value = source[key];
@@ -124,16 +127,7 @@ class _WorkProgressTrackerScreenState extends State<WorkProgressTrackerScreen> {
   }
 
   String _resolveImageUrl(dynamic value) {
-    final raw = _toText(value);
-    if (raw.isEmpty) return '';
-    final normalized = raw.replaceAll('\\', '/');
-    if (normalized.startsWith('http://') || normalized.startsWith('https://')) {
-      return normalized;
-    }
-    if (normalized.startsWith('/')) {
-      return '$_imageBaseUrl${normalized.substring(1)}';
-    }
-    return '$_imageBaseUrl$normalized';
+    return ApiConstants.resolveImageUrl(value);
   }
 
   int? _resolveRequestId() {
@@ -216,7 +210,8 @@ class _WorkProgressTrackerScreenState extends State<WorkProgressTrackerScreen> {
       final parsed = _parseGroups(response.data!);
       setState(() {
         _diagnosticsPayload = response.data!;
-        _serviceRequestDetail = detailResponse.success && detailResponse.data != null
+        _serviceRequestDetail =
+            detailResponse.success && detailResponse.data != null
             ? detailResponse.data!
             : const <String, dynamic>{};
         _groups = parsed;
@@ -570,7 +565,9 @@ class _WorkProgressTrackerScreenState extends State<WorkProgressTrackerScreen> {
                     ? 'Coupon applied successfully'
                     : 'Failed to apply coupon'),
           ),
-          backgroundColor: response.success ? Colors.green : Colors.red,
+          backgroundColor: response.success
+              ? AppColors.primary
+              : AppColors.secondary,
         ),
       );
     } catch (_) {
@@ -668,7 +665,9 @@ class _WorkProgressTrackerScreenState extends State<WorkProgressTrackerScreen> {
                     ? 'Part status updated successfully'
                     : 'Failed to update part status'),
           ),
-          backgroundColor: response.success ? Colors.green : Colors.red,
+          backgroundColor: response.success
+              ? AppColors.primary
+              : AppColors.secondary,
         ),
       );
     } catch (_) {
@@ -766,7 +765,9 @@ class _WorkProgressTrackerScreenState extends State<WorkProgressTrackerScreen> {
                     ? 'Product picking status updated successfully'
                     : 'Failed to update product picking status'),
           ),
-          backgroundColor: response.success ? Colors.green : Colors.red,
+          backgroundColor: response.success
+              ? AppColors.primary
+              : AppColors.secondary,
         ),
       );
     } catch (_) {
@@ -838,12 +839,11 @@ class _WorkProgressTrackerScreenState extends State<WorkProgressTrackerScreen> {
   }
 
   Widget _buildExecutiveCard() {
-    final detailSource =
-        _diagnosticsPayload.isNotEmpty
-            ? _diagnosticsPayload
-            : _serviceRequestDetail.isNotEmpty
-                ? _serviceRequestDetail
-                : (_toMap(_args['serviceDetail']) ?? const <String, dynamic>{});
+    final detailSource = _diagnosticsPayload.isNotEmpty
+        ? _diagnosticsPayload
+        : _serviceRequestDetail.isNotEmpty
+        ? _serviceRequestDetail
+        : (_toMap(_args['serviceDetail']) ?? const <String, dynamic>{});
     final engineer = _findNestedMapByKeys(detailSource, const [
       'engineer',
       'assigned_engineer',
@@ -879,7 +879,7 @@ class _WorkProgressTrackerScreenState extends State<WorkProgressTrackerScreen> {
         children: [
           CircleAvatar(
             radius: 30,
-            backgroundColor: const Color(0xFFEAF7EE),
+            backgroundColor: AppColors.primarySurface,
             child: const Icon(
               Icons.account_circle_rounded,
               color: AppColors.primary,
@@ -905,14 +905,19 @@ class _WorkProgressTrackerScreenState extends State<WorkProgressTrackerScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  engineerPhone.isEmpty ? 'No phone number available' : engineerPhone,
+                  engineerPhone.isEmpty
+                      ? 'No phone number available'
+                      : engineerPhone,
                   style: TextStyle(color: Colors.grey.shade700, fontSize: 14),
                 ),
               ],
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.phone_outlined, color: Colors.green),
+            icon: const Icon(
+              Icons.phone_outlined,
+              color: AppColors.primary,
+            ),
             onPressed: engineerPhone.isEmpty
                 ? null
                 : () => _dialPhoneNumber(engineerPhone),
@@ -986,7 +991,9 @@ class _WorkProgressTrackerScreenState extends State<WorkProgressTrackerScreen> {
             children: [
               Icon(
                 item.isWorking ? Icons.check_circle_outline : Icons.close,
-                color: item.isWorking ? Colors.green : Colors.red,
+                color: item.isWorking
+                    ? AppColors.primary
+                    : AppColors.secondary,
                 size: 20,
               ),
               if (!isLast)
@@ -1042,14 +1049,16 @@ class _WorkProgressTrackerScreenState extends State<WorkProgressTrackerScreen> {
         width: double.infinity,
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: Colors.green.shade50,
-          border: Border.all(color: Colors.green.shade200),
+          color: AppColors.primarySurface,
+          border: Border.all(
+            color: AppColors.primary.withValues(alpha: 0.18),
+          ),
           borderRadius: BorderRadius.circular(10),
         ),
         child: const Text(
           'Picking decision submitted.',
           style: TextStyle(
-            color: Color(0xFF1B5E20),
+            color: AppColors.primary,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -1200,27 +1209,27 @@ class _WorkProgressTrackerScreenState extends State<WorkProgressTrackerScreen> {
                     ),
                     if (section.priceText.isNotEmpty) ...[
                       const SizedBox(height: 2),
-                    Text(
-                      (() {
-                        final appliedDiscount = _appliedDiscounts[key] ?? 0;
-                        final originalPrice = _tryDouble(section.priceText);
-                        final discountedPrice = originalPrice == null
-                            ? null
-                            : (originalPrice - appliedDiscount).clamp(
-                                0,
-                                double.infinity,
-                              );
-                        if (discountedPrice == null || appliedDiscount <= 0) {
-                          return section.priceText;
-                        }
-                        return _formatPrice(discountedPrice.toDouble());
-                      })(),
-                      style: const TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2E7D32),
+                      Text(
+                        (() {
+                          final appliedDiscount = _appliedDiscounts[key] ?? 0;
+                          final originalPrice = _tryDouble(section.priceText);
+                          final discountedPrice = originalPrice == null
+                              ? null
+                              : (originalPrice - appliedDiscount).clamp(
+                                  0,
+                                  double.infinity,
+                                );
+                          if (discountedPrice == null || appliedDiscount <= 0) {
+                            return section.priceText;
+                          }
+                          return _formatPrice(discountedPrice.toDouble());
+                        })(),
+                        style: const TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primary,
+                        ),
                       ),
-                    ),
                       if ((_appliedDiscounts[key] ?? 0) > 0) ...[
                         const SizedBox(height: 2),
                         Text(
@@ -1235,7 +1244,7 @@ class _WorkProgressTrackerScreenState extends State<WorkProgressTrackerScreen> {
                           'Discount: ${_formatPrice(_appliedDiscounts[key]!)}',
                           style: const TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF1B5E20),
+                            color: AppColors.primary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -1249,7 +1258,7 @@ class _WorkProgressTrackerScreenState extends State<WorkProgressTrackerScreen> {
                     Text(
                       'Qty: ${section.quantityText}',
                       style: const TextStyle(
-                        color: Color(0xFF2E7D32),
+                        color: AppColors.primary,
                         fontSize: 24,
                         fontWeight: FontWeight.w500,
                       ),
@@ -1303,7 +1312,9 @@ class _WorkProgressTrackerScreenState extends State<WorkProgressTrackerScreen> {
               SizedBox(
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: isApplyingCoupon ? null : () => _applyCoupon(section),
+                  onPressed: isApplyingCoupon
+                      ? null
+                      : () => _applyCoupon(section),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     shape: RoundedRectangleBorder(
@@ -1334,7 +1345,7 @@ class _WorkProgressTrackerScreenState extends State<WorkProgressTrackerScreen> {
               child: Text(
                 'Applied coupon: $appliedCoupon',
                 style: const TextStyle(
-                  color: Color(0xFF1B5E20),
+                  color: AppColors.primary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -1393,7 +1404,7 @@ class _WorkProgressTrackerScreenState extends State<WorkProgressTrackerScreen> {
                       : const Text(
                           'Approve',
                           style: TextStyle(
-                            color: Color(0xFF1B5E20),
+                            color: AppColors.primary,
                             fontSize: 24,
                           ),
                         ),

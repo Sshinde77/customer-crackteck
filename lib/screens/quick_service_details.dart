@@ -539,7 +539,7 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
                                       style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.bold,
-                                        color: Colors.green,
+                                        color: AppColors.primary,
                                       ),
                                     ),
                                     Text(
@@ -547,7 +547,7 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
                                       style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold,
-                                        color: Colors.green,
+                                        color: AppColors.primary,
                                       ),
                                     ),
                                     const SizedBox(width: 4),
@@ -837,7 +837,7 @@ class _QuickServiceDetailsScreenState extends State<QuickServiceDetailsScreen> {
             ),
             child: Row(
               children: const [
-                Icon(Icons.camera_alt, color: Colors.green),
+                Icon(Icons.camera_alt, color: AppColors.primary),
                 SizedBox(width: 12),
                 Text(
                   'Add Photos',

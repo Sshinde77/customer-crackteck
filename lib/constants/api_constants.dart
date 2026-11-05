@@ -5,8 +5,25 @@ class ApiConstants {
   // Base URL Configuration
 
   // Current Configuration: Android Emulator
-  static const String siteUrl = 'https://crackteck.co.in';
-  static const String baseUrl = 'https://lawngreen-toad-665270.hostingersite.com/api/v1';
+  static const String siteUrl = 'https://srbcomputers.co.in';
+  static const String baseUrl = 'https://srbcomputers.co.in/api/v1';
+
+  /// Converts API media paths such as `uploads/products/image.jpg` into a
+  /// complete URL. Absolute URLs are returned unchanged.
+  static String resolveImageUrl(dynamic path) {
+    final value = path?.toString().trim() ?? '';
+    if (value.isEmpty) return '';
+
+    final normalized = value.replaceAll('\\', '/');
+    final uri = Uri.tryParse(normalized);
+    if (uri != null && uri.hasScheme && uri.host.isNotEmpty) {
+      return normalized;
+    }
+
+    final relativePath = normalized.replaceFirst(RegExp(r'^/+'), '');
+    return '$siteUrl/$relativePath';
+  }
+
   static const String staticTermsAndConditions =
       '$baseUrl/static/t_n_c_amc_remote';
   static const String staticTermsAndConditionsonsite =
@@ -19,8 +36,6 @@ class ApiConstants {
       '$baseUrl/static/t_n_c_installation';
   static const String staticTermsAndConditionrepair =
       '$baseUrl/static/t_n_c_repair';
-      
-
 
   // Authentication Endpoints
   static const String login = '$baseUrl/send-otp';
@@ -69,7 +84,7 @@ class ApiConstants {
   static const String service_detail = '$baseUrl/service-details';
   static const String service_request_product_diagnostics =
       '$baseUrl/service-request-product-diagnostics';
-  static const String service_request_approval =  
+  static const String service_request_approval =
       '$baseUrl/customer-approve-reject-part';
   static const String service_request_pickup_approval =
       '$baseUrl/customer-approve-reject-pickup';
@@ -81,38 +96,26 @@ class ApiConstants {
   static const String quotation_reject =
       '$baseUrl/service-request-quotations{id}/reject';
   static const String invoice_list = '$baseUrl/service-request-invoices';
-  static const String invoice_detail =
-      '$baseUrl/service-request-invoice/{id}'; 
+  static const String invoice_detail = '$baseUrl/service-request-invoice/{id}';
   static const String invoice_accept =
       '$baseUrl/service-request-invoice/{id}/accept';
   static const String invoice_reject =
       '$baseUrl/service-request-invoice/{id}/reject';
-  static const String invoice_payment =
-      '$baseUrl/invoice-payment/{id}';
-  static const String cancelorder =
-      '$baseUrl/cancel-order/{id}';
-  static const String returnorder =
-      '$baseUrl/return-order/{id}';
+  static const String invoice_payment = '$baseUrl/invoice-payment/{id}';
+  static const String cancelorder = '$baseUrl/cancel-order/{id}';
+  static const String returnorder = '$baseUrl/return-order/{id}';
 
-  static const String googlelogin =
-      '$baseUrl/google-login';
-  static const String couponapply =
-      '$baseUrl/part-apply-coupon';
-      
-  static const String FCM  =
-      '$baseUrl/part-apply-coupon';
-  static const String viewreward  =
-      '$baseUrl/orders/{id}/claim-reward';
-      
-  static const String rewardslist  =
-      '$baseUrl/rewards';    
-  static const String myorderdetail  =
-      '$baseUrl/order/{id}';
-  static const String devicetype  =
-      '$baseUrl/devices-types';
+  static const String googlelogin = '$baseUrl/google-login';
+  static const String couponapply = '$baseUrl/part-apply-coupon';
 
-  static const String servicedetails  =
-      '$baseUrl/service-details';      
+  static const String FCM = '$baseUrl/part-apply-coupon';
+  static const String viewreward = '$baseUrl/orders/{id}/claim-reward';
+
+  static const String rewardslist = '$baseUrl/rewards';
+  static const String myorderdetail = '$baseUrl/order/{id}';
+  static const String devicetype = '$baseUrl/devices-types';
+
+  static const String servicedetails = '$baseUrl/service-details';
 
   // Request Timeout
   static const Duration requestTimeout = Duration(seconds: 30);

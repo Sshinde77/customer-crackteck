@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
 import '../routes/app_routes.dart';
@@ -106,11 +105,7 @@ class PersonalInfoScreen extends StatelessWidget {
                     color: AppColors.primary.withOpacity(0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    icon,
-                    color: AppColors.primary,
-                    size: 26,
-                  ),
+                  child: Icon(icon, color: AppColors.primary, size: 26),
                 ),
                 const SizedBox(width: 20),
                 Expanded(

@@ -6,7 +6,7 @@ class AppStrings {
   static const String roleSelectionTitle = 'Select your service role';
   static const String roleSelectionSubtitle = 'Choose your role to continue';
 
-  static const int roleId= 4;
+  static const int roleId = 4;
   // User Roles
   static const String fieldExecutive = 'Field Executive';
   static const String deliveryMan = 'Delivery Man';

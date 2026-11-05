@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:scratcher/scratcher.dart';
 
 import '../models/reward_coupon_model.dart';
+import '../constants/app_colors.dart';
 import '../services/reward_scratch_state_service.dart';
 
 class ScratchRewardPopup extends StatefulWidget {
@@ -85,18 +86,18 @@ class _ScratchRewardPopupState extends State<ScratchRewardPopup> {
     widget.onRewardUpdated?.call(updatedReward);
     _confettiController.play();
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Reward Unlocked!')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Reward Unlocked!')));
   }
 
   Future<void> _copyRewardCode() async {
     await Clipboard.setData(ClipboardData(text: _reward.code));
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Coupon code copied')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Coupon code copied')));
   }
 
   @override
@@ -111,10 +112,7 @@ class _ScratchRewardPopupState extends State<ScratchRewardPopup> {
         padding: EdgeInsets.only(bottom: bottomInset),
         child: Center(
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: 420,
-              maxHeight: maxHeight,
-            ),
+            constraints: BoxConstraints(maxWidth: 420, maxHeight: maxHeight),
             child: Stack(
               alignment: Alignment.center,
               children: <Widget>[
@@ -181,7 +179,8 @@ class _ScratchRewardPopupState extends State<ScratchRewardPopup> {
                                       children: <Widget>[
                                         _RewardRevealFace(
                                           reward: _reward,
-                                          showUnlockedMessage: _showUnlockedMessage,
+                                          showUnlockedMessage:
+                                              _showUnlockedMessage,
                                           onCopyCode: _copyRewardCode,
                                         ),
                                         Scratcher(
@@ -215,7 +214,8 @@ class _ScratchRewardPopupState extends State<ScratchRewardPopup> {
                                                     style: TextStyle(
                                                       color: Colors.white,
                                                       fontSize: 16,
-                                                      fontWeight: FontWeight.w700,
+                                                      fontWeight:
+                                                          FontWeight.w700,
                                                     ),
                                                   ),
                                                 ],
@@ -234,7 +234,7 @@ class _ScratchRewardPopupState extends State<ScratchRewardPopup> {
                           child: ElevatedButton(
                             onPressed: () => Navigator.of(context).pop(_reward),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF1A73E8),
+                              backgroundColor: AppColors.secondary,
                               foregroundColor: Colors.white,
                               elevation: 0,
                               padding: const EdgeInsets.symmetric(vertical: 15),
@@ -243,7 +243,9 @@ class _ScratchRewardPopupState extends State<ScratchRewardPopup> {
                               ),
                             ),
                             child: Text(
-                              _reward.scratched ? 'Add to My Rewards' : 'Keep Scratching',
+                              _reward.scratched
+                                  ? 'Add to My Rewards'
+                                  : 'Keep Scratching',
                             ),
                           ),
                         ),
@@ -263,7 +265,7 @@ class _ScratchRewardPopupState extends State<ScratchRewardPopup> {
                       minBlastForce: 10,
                       maxBlastForce: 24,
                       colors: const <Color>[
-                        Color(0xFF1A73E8),
+                        AppColors.primary,
                         Color(0xFF0F9D58),
                         Color(0xFFF9AB00),
                         Color(0xFFDB4437),
@@ -320,7 +322,7 @@ class _RewardRevealFace extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: <Color>[Color(0xFF1A73E8), Color(0xFF34A853)],
+          colors: <Color>[AppColors.primary, AppColors.secondary],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -384,11 +386,16 @@ class _RewardRevealFace extends StatelessWidget {
                     onTap: onCopyCode,
                     borderRadius: BorderRadius.circular(10),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.14),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.white.withOpacity(0.20)),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.20),
+                        ),
                       ),
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
@@ -510,7 +517,10 @@ class _RuleSection extends StatelessWidget {
                     : '${item.title} (${item.subtitle})';
 
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.14),
                     borderRadius: BorderRadius.circular(999),

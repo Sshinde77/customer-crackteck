@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../constants/app_colors.dart';
 import 'amc_mode_selection_screen.dart';
 import 'service_request_screen.dart';
 
@@ -12,7 +13,7 @@ class QuickServicesScreen extends StatelessWidget {
 
       /// AppBar
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1F8B00),
+        backgroundColor: AppColors.primary,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),
@@ -34,7 +35,7 @@ class QuickServicesScreen extends StatelessWidget {
               _serviceCard(
                 context: context,
                 title: 'Installations Request',
-                baseColor: Colors.green,
+                baseColor: AppColors.primary,
                 icon: Icons.build_circle_outlined,
               ),
               const SizedBox(height: 14),
@@ -48,7 +49,7 @@ class QuickServicesScreen extends StatelessWidget {
               _serviceCard(
                 context: context,
                 title: 'AMC Service Request',
-                baseColor: Colors.indigo,
+                baseColor: AppColors.secondary,
                 icon: Icons.home_repair_service_outlined,
               ),
               const SizedBox(height: 14),
@@ -57,10 +58,8 @@ class QuickServicesScreen extends StatelessWidget {
                 title: 'Quick Service Request',
                 baseColor: Colors.teal,
                 icon: Icons.support_agent_outlined,
-                
               ),
             ],
-
           ),
         ),
       ),

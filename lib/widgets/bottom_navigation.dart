@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../constants/app_colors.dart';
 
 class CrackteckBottomSwitcher extends StatelessWidget {
   final bool isMoreOpen;
@@ -37,7 +38,7 @@ class CrackteckBottomSwitcher extends StatelessWidget {
     required this.onFollowUp,
     required this.onMeeting,
     required this.onQuotation,
-    this.activeColor = const Color(0xFF145A00),
+    this.activeColor = AppColors.primary,
     this.inactiveColor = const Color(0xFFB5B5B5),
   });
 

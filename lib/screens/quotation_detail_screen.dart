@@ -7,10 +7,7 @@ import '../services/api_service.dart';
 import '../widgets/app_loading_screen.dart';
 
 class QuotationDetailScreen extends StatefulWidget {
-  const QuotationDetailScreen({
-    super.key,
-    required this.quotationId,
-  });
+  const QuotationDetailScreen({super.key, required this.quotationId});
 
   final int quotationId;
 
@@ -98,7 +95,9 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
         if (!mounted) return;
         setState(() => _isActionLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('User session missing. Please login again.')),
+          const SnackBar(
+            content: Text('User session missing. Please login again.'),
+          ),
         );
         return;
       }
@@ -134,8 +133,9 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
                     ? 'Quotation approved successfully'
                     : 'Quotation rejected successfully'),
           ),
-          backgroundColor:
-              response.success ? AppColors.primary : Colors.red.shade600,
+          backgroundColor: response.success
+              ? AppColors.primary
+              : Colors.red.shade600,
         ),
       );
 
@@ -163,10 +163,7 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
           backgroundColor: AppColors.primary,
           title: const Text(
             'Quotation Details',
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
           ),
         ),
         body: const AppLoadingScreen(message: 'Loading quotation details.'),
@@ -181,10 +178,7 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
           backgroundColor: AppColors.primary,
           title: const Text(
             'Quotation Details',
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
           ),
         ),
         body: Center(
@@ -217,10 +211,7 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
         backgroundColor: AppColors.primary,
         title: const Text(
           'Quotation Details',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
       ),
       body: SingleChildScrollView(
@@ -362,14 +353,16 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
               icon: Icons.inventory_2_outlined,
               child: Column(
                 children: [
-                  for (int index = 0; index < quotation.products.length; index++)
+                  for (
+                    int index = 0;
+                    index < quotation.products.length;
+                    index++
+                  )
                     Padding(
                       padding: EdgeInsets.only(
                         bottom: index == quotation.products.length - 1 ? 0 : 12,
                       ),
-                      child: _ProductCard(
-                        product: quotation.products[index],
-                      ),
+                      child: _ProductCard(product: quotation.products[index]),
                     ),
                 ],
               ),
@@ -418,7 +411,9 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
                                 ),
                               )
                             : const Icon(Icons.close),
-                        label: Text(_isActionLoading ? 'Please wait' : 'Reject'),
+                        label: Text(
+                          _isActionLoading ? 'Please wait' : 'Reject',
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -428,7 +423,7 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
                             ? null
                             : () => _submitQuotationAction(approve: true),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green.shade600,
+                          backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(
@@ -445,7 +440,9 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
                                 ),
                               )
                             : const Icon(Icons.check),
-                        label: Text(_isActionLoading ? 'Please wait' : 'Approve'),
+                        label: Text(
+                          _isActionLoading ? 'Please wait' : 'Approve',
+                        ),
                       ),
                     ),
                   ],
@@ -615,9 +612,7 @@ class _InfoField extends StatelessWidget {
 }
 
 class _ProductCard extends StatelessWidget {
-  const _ProductCard({
-    required this.product,
-  });
+  const _ProductCard({required this.product});
 
   final QuotationProductLine product;
 
@@ -724,9 +719,7 @@ class QuotationDetailData {
   final AmcPlanData amcData;
   final List<QuotationProductLine> products;
 
-  QuotationDetailData copyWith({
-    String? status,
-  }) {
+  QuotationDetailData copyWith({String? status}) {
     return QuotationDetailData(
       quoteNumber: quoteNumber,
       quoteDate: quoteDate,
@@ -751,7 +744,9 @@ class QuotationDetailData {
         _toMap(json['lead_data']);
 
     final Map<String, dynamic>? amcSource =
-        _toMap(json['amc_data']) ?? _toMap(json['amc']) ?? _toMap(json['amc_plan']);
+        _toMap(json['amc_data']) ??
+        _toMap(json['amc']) ??
+        _toMap(json['amc_plan']);
 
     final dynamic productsNode =
         json['products'] ??
@@ -769,9 +764,13 @@ class QuotationDetailData {
               .toString(),
       quoteDate: (json['quote_date'] ?? json['created_at'] ?? '').toString(),
       expiryDate:
-          (json['expiry_date'] ?? json['expire_date'] ?? json['valid_till'] ?? '')
+          (json['expiry_date'] ??
+                  json['expire_date'] ??
+                  json['valid_till'] ??
+                  '')
               .toString(),
-      status: (json['status'] ?? json['quotation_status'] ?? 'pending').toString(),
+      status: (json['status'] ?? json['quotation_status'] ?? 'pending')
+          .toString(),
       subtotal: _toDouble(json['subtotal']),
       discountAmount: _toDouble(json['discount_amount']),
       taxAmount: _toDouble(json['tax_amount']),
@@ -780,15 +779,12 @@ class QuotationDetailData {
       leadDetails: LeadDetails.fromJson(
         leadSource ?? const <String, dynamic>{},
       ),
-      amcData: AmcPlanData.fromJson(
-        amcSource ?? const <String, dynamic>{},
-      ),
+      amcData: AmcPlanData.fromJson(amcSource ?? const <String, dynamic>{}),
       products: ((productsNode as List?) ?? const [])
           .whereType<Map>()
           .map(
-            (item) => QuotationProductLine.fromJson(
-              item.cast<String, dynamic>(),
-            ),
+            (item) =>
+                QuotationProductLine.fromJson(item.cast<String, dynamic>()),
           )
           .toList(),
     );
@@ -844,11 +840,13 @@ class AmcPlanData {
   factory AmcPlanData.fromJson(Map<String, dynamic> json) {
     return AmcPlanData(
       planDuration: (json['plan_duration'] ?? '').toString(),
-      planStartDate: (json['plan_start_date'] ?? json['start_date'] ?? '').toString(),
+      planStartDate: (json['plan_start_date'] ?? json['start_date'] ?? '')
+          .toString(),
       planEndDate: (json['plan_end_date'] ?? json['end_date'] ?? '').toString(),
       priorityLevel: (json['priority_level'] ?? '').toString(),
       totalAmount: _toDouble(json['total_amount']),
-      additionalNotes: (json['additional_notes'] ?? json['notes'] ?? '').toString(),
+      additionalNotes: (json['additional_notes'] ?? json['notes'] ?? '')
+          .toString(),
     );
   }
 }
@@ -897,13 +895,13 @@ class QuotationProductLine {
 Color _statusColor(String status) {
   switch (status.toLowerCase()) {
     case 'approved':
-      return Colors.green;
+      return AppColors.primary;
     case 'rejected':
       return Colors.red;
     case 'pending':
       return Colors.orange;
     default:
-      return Colors.blueGrey;
+      return AppColors.primary;
   }
 }
 

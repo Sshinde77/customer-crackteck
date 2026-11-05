@@ -125,12 +125,14 @@ class _AmcPlansScreenState extends State<AmcPlansScreen> {
     final isActive = status == 'active';
     final hidePriceForOffline =
         widget.supportTypeFilter?.trim().toLowerCase() == 'offline';
-    final planName =
-        (plan?.planName ?? '').trim().isNotEmpty ? plan!.planName! : 'N/A';
+    final planName = (plan?.planName ?? '').trim().isNotEmpty
+        ? plan!.planName!
+        : 'N/A';
     final planCode = (plan?.planCode ?? '').trim();
     final description = (plan?.description ?? '').trim();
-    final totalCost =
-        (plan?.totalCost ?? '').trim().isNotEmpty ? plan!.totalCost! : '0';
+    final totalCost = (plan?.totalCost ?? '').trim().isNotEmpty
+        ? plan!.totalCost!
+        : '0';
 
     void openPlanDetails() {
       final planId = plan?.id;
@@ -192,7 +194,9 @@ class _AmcPlansScreenState extends State<AmcPlansScreen> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: isActive ? Colors.green[50] : Colors.grey[200],
+                      color: isActive
+                          ? AppColors.primarySurface
+                          : Colors.grey[200],
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
@@ -200,7 +204,9 @@ class _AmcPlansScreenState extends State<AmcPlansScreen> {
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: isActive ? Colors.green[700] : Colors.grey[700],
+                        color: isActive
+                            ? AppColors.primary
+                            : Colors.grey[700],
                       ),
                     ),
                   ),

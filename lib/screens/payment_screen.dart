@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 
 import '../constants/api_constants.dart';
+import '../constants/app_colors.dart';
 import '../constants/app_strings.dart';
 import '../constants/core/navigation_service.dart';
 import '../constants/core/secure_storage_service.dart';
@@ -62,8 +63,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
   QuickService? _serviceSummary;
   late final Razorpay _razorpay;
 
-  static const String _imageBaseUrl = 'https://crackteck.co.in/';
-
   @override
   void initState() {
     super.initState();
@@ -96,15 +95,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
   }
 
   String _normalizeImageUrl(String raw) {
-    final trimmed = raw.trim();
-    if (trimmed.isEmpty) return '';
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-      return trimmed;
-    }
-    if (trimmed.startsWith('/')) {
-      return '$_imageBaseUrl${trimmed.substring(1)}';
-    }
-    return '$_imageBaseUrl$trimmed';
+    return ApiConstants.resolveImageUrl(raw);
   }
 
   String _formatAmount(double value) {
@@ -615,7 +606,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Payment Successful'),
-          backgroundColor: Color(0xFF1F8B00),
+          backgroundColor: AppColors.primary,
         ),
       );
       if (!mounted) return;
@@ -951,7 +942,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(response.message ?? 'Product purchased successfully'),
-            backgroundColor: const Color(0xFF1F8B00),
+            backgroundColor: AppColors.primary,
           ),
         );
         _goToDashboard();
@@ -983,7 +974,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
         _showGlobalSnackBar(
           submitResponse.message ??
               'Payment successful and service request submitted',
-          backgroundColor: const Color(0xFF1F8B00),
+          backgroundColor: AppColors.primary,
         );
         _goToDashboard();
       } else {
@@ -1046,7 +1037,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     _pendingBackendOrderId = null;
     _showGlobalSnackBar(
       verifyResponse.message ?? 'Payment successful',
-      backgroundColor: const Color(0xFF1F8B00),
+      backgroundColor: AppColors.primary,
     );
     _goToDashboard();
   }
@@ -1378,7 +1369,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
         /// AppBar
         appBar: AppBar(
-          backgroundColor: const Color(0xFF1F8B00),
+          backgroundColor: AppColors.primary,
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back, color: Colors.white),
@@ -1489,7 +1480,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                                             vertical: 5,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFFEAF7EE),
+                                            color: AppColors.primarySurface,
                                             borderRadius: BorderRadius.circular(
                                               999,
                                             ),
@@ -1497,7 +1488,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                                           child: Text(
                                             'Qty: $_resolvedServiceQuantity',
                                             style: const TextStyle(
-                                              color: Color(0xFF1F8B00),
+                                              color: AppColors.primary,
                                               fontSize: 12,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -1521,7 +1512,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                                             style: const TextStyle(
                                               fontWeight: FontWeight.w600,
                                               fontSize: 14,
-                                              color: Color(0xFF1F8B00),
+                                              color: AppColors.primary,
                                             ),
                                           ),
                                         ],
@@ -1532,7 +1523,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                                             style: const TextStyle(
                                               fontWeight: FontWeight.w700,
                                               fontSize: 18,
-                                              color: Color(0xFF1F8B00),
+                                              color: AppColors.primary,
                                             ),
                                           ),
                                         ],
@@ -1631,7 +1622,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                               width: 36,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF0C2D72),
+                                color: AppColors.primary,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Text(
@@ -1689,7 +1680,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       height: 52,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF1F8B00),
+                          backgroundColor: AppColors.primary,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),

@@ -6,7 +6,9 @@ class BannerResponse {
   factory BannerResponse.fromJson(Map<String, dynamic> json) {
     return BannerResponse(
       banners: json['banners'] != null
-          ? (json['banners'] as List).map((i) => BannerModel.fromJson(i)).toList()
+          ? (json['banners'] as List)
+                .map((i) => BannerModel.fromJson(i))
+                .toList()
           : null,
     );
   }

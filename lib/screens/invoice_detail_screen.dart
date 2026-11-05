@@ -504,7 +504,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                             ? null
                             : () => _submitInvoiceAction(approve: true),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green.shade600,
+                          backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(
@@ -681,7 +681,7 @@ Color _statusColor(String status) {
     case 'paid':
     case 'accepted':
     case 'approved':
-      return Colors.green;
+      return AppColors.primary;
     case 'unpaid':
     case 'rejected':
       return Colors.red;
@@ -689,7 +689,7 @@ Color _statusColor(String status) {
     case 'pending':
       return Colors.orange;
     default:
-      return Colors.blueGrey;
+      return AppColors.primary;
   }
 }
 

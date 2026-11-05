@@ -78,10 +78,15 @@ class RewardCoupon {
       'accentHex': accentHex,
       'iconName': iconName,
       'createdAt': createdAt,
-      'applicableCategories':
-          applicableCategories.map((item) => item.toJson()).toList(),
-      'applicableBrands': applicableBrands.map((item) => item.toJson()).toList(),
-      'excludedProducts': excludedProducts.map((item) => item.toJson()).toList(),
+      'applicableCategories': applicableCategories
+          .map((item) => item.toJson())
+          .toList(),
+      'applicableBrands': applicableBrands
+          .map((item) => item.toJson())
+          .toList(),
+      'excludedProducts': excludedProducts
+          .map((item) => item.toJson())
+          .toList(),
     };
   }
 
@@ -98,8 +103,9 @@ class RewardCoupon {
       accentHex: (json['accentHex'] ?? '').toString(),
       iconName: (json['iconName'] ?? '').toString(),
       createdAt: (json['createdAt'] ?? '').toString(),
-      applicableCategories:
-          RewardRuleItem.listFromJson(json['applicableCategories']),
+      applicableCategories: RewardRuleItem.listFromJson(
+        json['applicableCategories'],
+      ),
       applicableBrands: RewardRuleItem.listFromJson(json['applicableBrands']),
       excludedProducts: RewardRuleItem.listFromJson(json['excludedProducts']),
     );
@@ -118,11 +124,7 @@ class RewardRuleItem {
   });
 
   Map<String, dynamic> toJson() {
-    return <String, dynamic>{
-      'id': id,
-      'title': title,
-      'subtitle': subtitle,
-    };
+    return <String, dynamic>{'id': id, 'title': title, 'subtitle': subtitle};
   }
 
   factory RewardRuleItem.fromJson(Map<String, dynamic> json) {

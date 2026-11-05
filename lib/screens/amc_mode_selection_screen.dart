@@ -56,7 +56,7 @@ class AmcModeSelectionScreen extends StatelessWidget {
                 title: 'Online AMC',
                 subtitle: 'Open the list of online AMC plans.',
                 icon: Icons.language_outlined,
-                color: Colors.blue,
+                color: AppColors.primary,
                 onTap: () {
                   Navigator.push(
                     context,

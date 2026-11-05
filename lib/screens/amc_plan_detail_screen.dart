@@ -42,10 +42,9 @@ class _AmcPlanDetailScreenState extends State<AmcPlanDetailScreen> {
     if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
       return trimmed;
     }
-    final normalizedPath = trimmed.replaceAll('\\', '/').replaceFirst(
-      RegExp(r'^/+'),
-      '',
-    );
+    final normalizedPath = trimmed
+        .replaceAll('\\', '/')
+        .replaceFirst(RegExp(r'^/+'), '');
     return '$_siteBaseUrl$normalizedPath';
   }
 
@@ -108,10 +107,9 @@ class _AmcPlanDetailScreenState extends State<AmcPlanDetailScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => _AmcTermsAndConditionsScreen(
-          title:
-              response.data?['title']?.toString().trim().isNotEmpty == true
-                  ? response.data!['title'].toString().trim()
-                  : 'Terms & Conditions',
+          title: response.data?['title']?.toString().trim().isNotEmpty == true
+              ? response.data!['title'].toString().trim()
+              : 'Terms & Conditions',
           planName: plan?.planName,
           termsAndConditions: terms,
         ),
@@ -342,7 +340,7 @@ class _AmcPlanDetailScreenState extends State<AmcPlanDetailScreen> {
                   ),
                   decoration: BoxDecoration(
                     color: plan?.status == 'active'
-                        ? Colors.green
+                        ? AppColors.primary
                         : Colors.grey,
                     borderRadius: BorderRadius.circular(20),
                   ),
@@ -397,19 +395,23 @@ class _AmcPlanDetailScreenState extends State<AmcPlanDetailScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.blue[50],
+                color: AppColors.primarySurface,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.payment, color: Colors.blue[700], size: 20),
+                  const Icon(
+                    Icons.payment,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     'Payment Terms: ${plan?.payTerms?.replaceAll('_', ' ').toUpperCase() ?? 'N/A'}',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: Colors.blue[700],
+                      color: AppColors.primary,
                     ),
                   ),
                 ],
@@ -475,7 +477,7 @@ class _AmcPlanDetailScreenState extends State<AmcPlanDetailScreen> {
                     Icons.support_agent,
                     'Total Visits',
                     '${plan?.totalVisits ?? 0}',
-                    Colors.green,
+                    AppColors.primary,
                   ),
                 ),
               ],
@@ -645,7 +647,7 @@ class _AmcPlanDetailScreenState extends State<AmcPlanDetailScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: item.status == 'active'
-                            ? Colors.green[50]
+                            ? AppColors.primarySurface
                             : Colors.grey[200],
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -655,7 +657,7 @@ class _AmcPlanDetailScreenState extends State<AmcPlanDetailScreen> {
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                           color: item.status == 'active'
-                              ? Colors.green[700]
+                              ? AppColors.primary
                               : Colors.grey[700],
                         ),
                       ),
@@ -688,9 +690,11 @@ class _AmcPlanDetailScreenState extends State<AmcPlanDetailScreen> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.blue[50],
+                      color: AppColors.primarySurface,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: Colors.blue[200]!),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.18),
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -698,7 +702,7 @@ class _AmcPlanDetailScreenState extends State<AmcPlanDetailScreen> {
                         Icon(
                           Icons.check_circle,
                           size: 14,
-                          color: Colors.blue[700],
+                          color: AppColors.primary,
                         ),
                         const SizedBox(width: 4),
                         Text(
@@ -706,7 +710,7 @@ class _AmcPlanDetailScreenState extends State<AmcPlanDetailScreen> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: Colors.blue[700],
+                            color: AppColors.primary,
                           ),
                         ),
                       ],
@@ -917,10 +921,7 @@ class _AmcTermsAndConditionsScreen extends StatelessWidget {
 
     if (untitledParagraphs.isNotEmpty) {
       sections.add(
-        _TermsSection(
-          heading: null,
-          paragraphs: untitledParagraphs,
-        ),
+        _TermsSection(heading: null, paragraphs: untitledParagraphs),
       );
     }
 
@@ -930,13 +931,16 @@ class _AmcTermsAndConditionsScreen extends StatelessWidget {
   bool _looksLikeHeading(String value) {
     final trimmed = value.trim();
     if (trimmed.isEmpty || trimmed.length > 80) return false;
-    if (trimmed.endsWith('.') || trimmed.endsWith('!') || trimmed.endsWith('?')) {
+    if (trimmed.endsWith('.') ||
+        trimmed.endsWith('!') ||
+        trimmed.endsWith('?')) {
       return false;
     }
     final words = trimmed.split(RegExp(r'\s+'));
     if (words.length > 10) return false;
     final lower = trimmed.toLowerCase();
-    if (lower.startsWith('http://') || lower.startsWith('https://')) return false;
+    if (lower.startsWith('http://') || lower.startsWith('https://'))
+      return false;
     return true;
   }
 
@@ -946,9 +950,12 @@ class _AmcTermsAndConditionsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasHtml = _looksLikeHtml(termsAndConditions) &&
+    final hasHtml =
+        _looksLikeHtml(termsAndConditions) &&
         _hasDisplayableHtml(termsAndConditions);
-    final sections = hasHtml ? const <_TermsSection>[] : _buildPlainTextSections(termsAndConditions);
+    final sections = hasHtml
+        ? const <_TermsSection>[]
+        : _buildPlainTextSections(termsAndConditions);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
@@ -996,7 +1003,7 @@ class _AmcTermsAndConditionsScreen extends StatelessWidget {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEAF7EE),
+                        color: AppColors.primarySurface,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
@@ -1104,7 +1111,10 @@ class _AmcTermsAndConditionsScreen extends StatelessWidget {
                         ),
                       },
                     )
-                  : _TermsTextContent(sections: sections, fallbackText: termsAndConditions),
+                  : _TermsTextContent(
+                      sections: sections,
+                      fallbackText: termsAndConditions,
+                    ),
             ),
           ],
         ),
@@ -1114,10 +1124,7 @@ class _AmcTermsAndConditionsScreen extends StatelessWidget {
 }
 
 class _TermsTextContent extends StatelessWidget {
-  const _TermsTextContent({
-    required this.sections,
-    required this.fallbackText,
-  });
+  const _TermsTextContent({required this.sections, required this.fallbackText});
 
   final List<_TermsSection> sections;
   final String fallbackText;
@@ -1176,10 +1183,7 @@ class _TermsTextContent extends StatelessWidget {
 }
 
 class _TermsSection {
-  const _TermsSection({
-    required this.heading,
-    required this.paragraphs,
-  });
+  const _TermsSection({required this.heading, required this.paragraphs});
 
   final String? heading;
   final List<String> paragraphs;

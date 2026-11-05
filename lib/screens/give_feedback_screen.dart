@@ -21,7 +21,9 @@ class _GiveFeedbackScreenState extends State<GiveFeedbackScreen> {
   Future<void> _submitFeedback() async {
     if (_rating == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a rating before submitting.')),
+        const SnackBar(
+          content: Text('Please select a rating before submitting.'),
+        ),
       );
       return;
     }
@@ -35,7 +37,9 @@ class _GiveFeedbackScreenState extends State<GiveFeedbackScreen> {
       if (customerId == null || roleId == null) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Session expired. Please login again.')),
+            const SnackBar(
+              content: Text('Session expired. Please login again.'),
+            ),
           );
         }
         return;
@@ -44,7 +48,12 @@ class _GiveFeedbackScreenState extends State<GiveFeedbackScreen> {
       final response = await ApiService.instance.giveFeedback(
         roleId: roleId,
         customerId: customerId,
-        serviceType: widget.service['type']?.toString().toLowerCase().replaceAll(' ', '_') ?? 'service',
+        serviceType:
+            widget.service['type']?.toString().toLowerCase().replaceAll(
+              ' ',
+              '_',
+            ) ??
+            'service',
         serviceId: widget.service['id']?.toString() ?? '',
         rating: _rating,
         comments: _commentController.text.trim(),
@@ -53,20 +62,26 @@ class _GiveFeedbackScreenState extends State<GiveFeedbackScreen> {
       if (mounted) {
         if (response.success) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(response.message ?? 'Feedback submitted successfully')),
+            SnackBar(
+              content: Text(
+                response.message ?? 'Feedback submitted successfully',
+              ),
+            ),
           );
           Navigator.pop(context, true); // Return true to indicate success
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(response.message ?? 'Failed to submit feedback')),
+            SnackBar(
+              content: Text(response.message ?? 'Failed to submit feedback'),
+            ),
           );
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error: $e')));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -110,7 +125,11 @@ class _GiveFeedbackScreenState extends State<GiveFeedbackScreen> {
                 const SizedBox(height: 8),
                 Text(
                   widget.service['type'] ?? 'Service',
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.primary),
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -127,15 +146,19 @@ class _GiveFeedbackScreenState extends State<GiveFeedbackScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: List.generate(5, (index) {
                     return IconButton(
-                      onPressed: _isLoading ? null : () {
-                        setState(() {
-                          _rating = index + 1;
-                        });
-                      },
+                      onPressed: _isLoading
+                          ? null
+                          : () {
+                              setState(() {
+                                _rating = index + 1;
+                              });
+                            },
                       icon: Icon(
                         Icons.star,
                         size: 40,
-                        color: index < _rating ? Colors.amber : Colors.grey.shade300,
+                        color: index < _rating
+                            ? Colors.amber
+                            : Colors.grey.shade300,
                       ),
                     );
                   }),
@@ -179,18 +202,27 @@ class _GiveFeedbackScreenState extends State<GiveFeedbackScreen> {
                     onPressed: (!_isLoading) ? _submitFeedback : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       elevation: 0,
                     ),
                     child: _isLoading
                         ? const SizedBox(
                             height: 20,
                             width: 20,
-                            child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
                           )
                         : const Text(
                             'Submit Feedback',
-                            style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                   ),
                 ),

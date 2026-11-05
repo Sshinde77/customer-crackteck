@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/order_model.dart';
+import '../constants/app_colors.dart';
 
 const Map<String, String> orderStatusMapping = <String, String>{
   'pending': 'Confirm',
@@ -26,19 +27,19 @@ String getOrderDisplayStatus(String? status) {
 Color getOrderStatusColor(String? status) {
   switch (getOrderDisplayStatus(status).toLowerCase()) {
     case 'confirm':
-      return Colors.blue;
+      return AppColors.primary;
     case 'shipping':
       return Colors.orange;
     case 'on the way':
       return Colors.purple;
     case 'delivered':
-      return Colors.green;
+      return AppColors.primary;
     case 'cancelled':
       return Colors.red;
     case 'returned':
       return Colors.grey;
     default:
-      return Colors.blueGrey;
+      return AppColors.primary;
   }
 }
 
@@ -52,7 +53,8 @@ bool canCancelOrder(String? status) {
 }
 
 bool canReplaceOrder(OrderModel? order, {DateTime? now}) {
-  if (normalizeOrderStatus(order?.status ?? order?.orderStatus) != 'delivered') {
+  if (normalizeOrderStatus(order?.status ?? order?.orderStatus) !=
+      'delivered') {
     return false;
   }
 

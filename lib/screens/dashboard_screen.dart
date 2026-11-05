@@ -1,5 +1,5 @@
-import 'package:customer_cracktreck/screens/product_list.dart';
-import 'package:customer_cracktreck/screens/profile_screen.dart';
+import 'package:srb_computers_customer/screens/product_list.dart';
+import 'package:srb_computers_customer/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'hometab.dart';
 import '../widgets/custom_bottom_nav.dart';
@@ -33,10 +33,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       // IndexedStack keeps the state of each page alive
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: _pages,
-      ),
+      body: IndexedStack(index: _selectedIndex, children: _pages),
       bottomNavigationBar: CustomBottomNavBar(
         selectedIndex: _selectedIndex,
         onTap: _onItemTapped,

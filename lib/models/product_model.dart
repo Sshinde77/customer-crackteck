@@ -8,7 +8,9 @@ class ProductModel {
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     return ProductModel(
       products: json['products'] != null
-          ? (json['products'] as List).map((i) => ProductData.fromJson(i)).toList()
+          ? (json['products'] as List)
+                .map((i) => ProductData.fromJson(i))
+                .toList()
           : null,
     );
   }
@@ -59,7 +61,9 @@ class ProductData {
 
   factory ProductData.fromJson(Map<String, dynamic> json) {
     final Map<String, dynamic>? warehouseJson =
-        json['warehouse_product'] is Map<String, dynamic> ? json['warehouse_product'] as Map<String, dynamic> : null;
+        json['warehouse_product'] is Map<String, dynamic>
+        ? json['warehouse_product'] as Map<String, dynamic>
+        : null;
 
     int? tryParseInt(dynamic value) {
       if (value == null) return null;
@@ -74,9 +78,13 @@ class ProductData {
     }
 
     final Map<String, dynamic>? categoryMap =
-        json['category'] is Map<String, dynamic> ? json['category'] as Map<String, dynamic> : null;
+        json['category'] is Map<String, dynamic>
+        ? json['category'] as Map<String, dynamic>
+        : null;
     final Map<String, dynamic>? productCategoryMap =
-        json['product_category'] is Map<String, dynamic> ? json['product_category'] as Map<String, dynamic> : null;
+        json['product_category'] is Map<String, dynamic>
+        ? json['product_category'] as Map<String, dynamic>
+        : null;
 
     final int? resolvedCategoryId =
         tryParseInt(json['category_id']) ??
@@ -125,9 +133,13 @@ class ProductData {
       metaKeywords: json['meta_keywords'],
       metaProductUrlSlug: json['meta_product_url_slug'],
       // List API uses ecommerce_* keys; single-product API uses *_description keys.
-      ecommerceShortDescription: json['ecommerce_short_description'] ?? json['short_description'],
-      ecommerceFullDescription: json['ecommerce_full_description'] ?? json['full_description'],
-      ecommerceTechnicalSpecification: json['ecommerce_technical_specification'] ?? json['technical_specification'],
+      ecommerceShortDescription:
+          json['ecommerce_short_description'] ?? json['short_description'],
+      ecommerceFullDescription:
+          json['ecommerce_full_description'] ?? json['full_description'],
+      ecommerceTechnicalSpecification:
+          json['ecommerce_technical_specification'] ??
+          json['technical_specification'],
       minOrderQty: tryParseInt(json['min_order_qty']),
       maxOrderQty: tryParseInt(json['max_order_qty']),
       ecommerceStatus: json['ecommerce_status'],
@@ -136,7 +148,9 @@ class ProductData {
       categoryId: resolvedCategoryId,
       categoryName: resolvedCategory,
       categorySlug: resolvedCategorySlug,
-      warehouseProduct: warehouseJson != null ? WarehouseProduct.fromJson(warehouseJson) : null,
+      warehouseProduct: warehouseJson != null
+          ? WarehouseProduct.fromJson(warehouseJson)
+          : null,
     );
   }
 }
@@ -190,7 +204,9 @@ class WarehouseProduct {
 
   factory WarehouseProduct.fromJson(Map<String, dynamic> json) {
     final Map<String, dynamic>? parentCategoryJson =
-        json['parent_categorie'] is Map<String, dynamic> ? json['parent_categorie'] as Map<String, dynamic> : null;
+        json['parent_categorie'] is Map<String, dynamic>
+        ? json['parent_categorie'] as Map<String, dynamic>
+        : null;
 
     int? tryParseInt(dynamic value) {
       if (value == null) return null;
@@ -241,7 +257,9 @@ class WarehouseProduct {
       modelNo: json['model_no'],
       serialNo: json['serial_no'],
       parentCategoryId: tryParseInt(json['parent_category_id']),
-      parentCategorie: parentCategoryJson != null ? ParentCategorie.fromJson(parentCategoryJson) : null,
+      parentCategorie: parentCategoryJson != null
+          ? ParentCategorie.fromJson(parentCategoryJson)
+          : null,
       shortDescription: json['short_description'],
       fullDescription: json['full_description'],
       technicalSpecification: json['technical_specification'],
@@ -253,7 +271,9 @@ class WarehouseProduct {
       stockQuantity: json['stock_quantity'],
       stockStatus: json['stock_status'],
       mainProductImage: json['main_product_image'],
-      additionalProductImages: parseStringList(json['additional_product_images']),
+      additionalProductImages: parseStringList(
+        json['additional_product_images'],
+      ),
     );
   }
 }

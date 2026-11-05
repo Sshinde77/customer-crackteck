@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
+import '../constants/api_constants.dart';
+import '../constants/app_colors.dart';
 import '../models/product_model.dart';
 import '../services/api_service.dart';
 import 'payment_screen.dart';
@@ -15,19 +17,12 @@ class ProductDetailScreen extends StatefulWidget {
 }
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
-  static const String _imageBaseUrl = 'https://crackteck.co.in/';
-
   bool _isLoading = false;
   String? _errorMessage;
   late ProductData _product = widget.product;
 
   String _normalizeImageUrl(String raw) {
-    final trimmed = raw.trim();
-    if (trimmed.isEmpty) return '';
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://'))
-      return trimmed;
-    if (trimmed.startsWith('/')) return '$_imageBaseUrl${trimmed.substring(1)}';
-    return '$_imageBaseUrl$trimmed';
+    return ApiConstants.resolveImageUrl(raw);
   }
 
   int _quantity = 1;
@@ -321,7 +316,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1F8B00),
+                    backgroundColor: AppColors.primary,
                   ),
                   onPressed: () => Navigator.pop(context, true),
                   child: const Text(
@@ -376,7 +371,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1F8B00),
+        backgroundColor: AppColors.primary,
         elevation: 0,
         title: Text(
           title.isEmpty ? 'Product' : title,
@@ -438,7 +433,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       height: 48,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF1F8B00),
+                          backgroundColor: AppColors.primary,
                           disabledBackgroundColor: Colors.grey.shade400,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -574,16 +569,18 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.green.shade50,
+                        color: AppColors.primarySurface,
                         borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: Colors.green.shade200),
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.18),
+                        ),
                       ),
                       child: Text(
                         (wp?.stockStatus ?? '').trim(),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Colors.green.shade800,
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
@@ -618,7 +615,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     TextSpan(
                       text: 'Terms & Condition',
                       style: const TextStyle(
-                        color: Color(0xFF1F8B00),
+                        color: AppColors.primary,
                         fontWeight: FontWeight.w700,
                         decoration: TextDecoration.underline,
                       ),
@@ -670,7 +667,7 @@ class _ProductTermsAndConditionsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1F8B00),
+        backgroundColor: AppColors.primary,
         title: Text(title, style: const TextStyle(color: Colors.white)),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
@@ -683,9 +680,11 @@ class _ProductTermsAndConditionsScreen extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.green.shade50,
+                color: AppColors.primarySurface,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.green.shade100),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.12),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -747,7 +746,7 @@ class _ProductTermsAndConditionsScreen extends StatelessWidget {
                           margin: Margins.only(top: 12, bottom: 10),
                           fontSize: FontSize(17),
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF1F8B00),
+                          color: AppColors.primary,
                         ),
                         'h3': Style(
                           margin: Margins.only(top: 10, bottom: 8),

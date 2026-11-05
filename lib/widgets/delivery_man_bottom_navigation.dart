@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../constants/app_colors.dart';
 
 class DeliveryBottomNavigation extends StatelessWidget {
   const DeliveryBottomNavigation({
@@ -70,7 +71,7 @@ class _NavItem extends StatelessWidget {
   final bool isActive;
   final VoidCallback onTap;
 
-  static const Color _green = Color(0xFF1E7C10);
+  static const Color _green = AppColors.primary;
   static const Color _inactive = Color(0xFF8E8E93);
 
   @override
@@ -82,7 +83,7 @@ class _NavItem extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: isActive
             ? BoxDecoration(
-                color: const Color(0xFFE7F6E5),
+                color: AppColors.primarySurface,
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(color: _green, width: 1.5),
               )
@@ -90,11 +91,7 @@ class _NavItem extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 22,
-              color: isActive ? _green : _inactive,
-            ),
+            Icon(icon, size: 22, color: isActive ? _green : _inactive),
             const SizedBox(width: 6),
             Text(
               label,

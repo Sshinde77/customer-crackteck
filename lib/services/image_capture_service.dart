@@ -88,7 +88,8 @@ class ImageCaptureService {
 
       if (response.exception != null) {
         return ImageCaptureResult(
-          message: response.exception!.message ??
+          message:
+              response.exception!.message ??
               'Unable to restore the captured image. Please try again.',
         );
       }
@@ -222,7 +223,9 @@ class ImageCaptureService {
     }
   }
 
-  static Future<_PermissionOutcome> _ensurePermission(ImageSource source) async {
+  static Future<_PermissionOutcome> _ensurePermission(
+    ImageSource source,
+  ) async {
     if (source == ImageSource.camera) {
       return _ensureCameraPermission();
     }
@@ -297,17 +300,20 @@ class ImageCaptureService {
       return const _PermissionOutcome(granted: true);
     }
 
-    final PermissionStatus requestPhotosStatus = await Permission.photos.request();
+    final PermissionStatus requestPhotosStatus = await Permission.photos
+        .request();
     if (requestPhotosStatus.isGranted || requestPhotosStatus.isLimited) {
       return const _PermissionOutcome(granted: true);
     }
 
-    final PermissionStatus currentStorageStatus = await Permission.storage.status;
+    final PermissionStatus currentStorageStatus =
+        await Permission.storage.status;
     if (currentStorageStatus.isGranted) {
       return const _PermissionOutcome(granted: true);
     }
 
-    final PermissionStatus requestStorageStatus = await Permission.storage.request();
+    final PermissionStatus requestStorageStatus = await Permission.storage
+        .request();
     if (requestStorageStatus.isGranted) {
       return const _PermissionOutcome(granted: true);
     }
@@ -317,7 +323,8 @@ class ImageCaptureService {
       return const _PermissionOutcome(
         granted: false,
         permanentlyDenied: true,
-        message: 'Photo access is permanently denied. Please enable it in app settings.',
+        message:
+            'Photo access is permanently denied. Please enable it in app settings.',
       );
     }
 

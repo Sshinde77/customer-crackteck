@@ -7,8 +7,8 @@ class QuickServiceResponse {
     return QuickServiceResponse(
       quickServices: json['quick_services'] != null
           ? (json['quick_services'] as List)
-              .map((i) => QuickService.fromJson(i))
-              .toList()
+                .map((i) => QuickService.fromJson(i))
+                .toList()
           : null,
     );
   }
@@ -18,10 +18,7 @@ class DeviceTypeOption {
   final int? id;
   final String deviceType;
 
-  const DeviceTypeOption({
-    required this.id,
-    required this.deviceType,
-  });
+  const DeviceTypeOption({required this.id, required this.deviceType});
 
   static int? _parseInt(dynamic value) {
     if (value == null) return null;
@@ -43,7 +40,9 @@ class DeviceTypeOption {
             .trim();
 
     return DeviceTypeOption(
-      id: _parseInt(json['id'] ?? json['device_type_id'] ?? json['deviceTypeId']),
+      id: _parseInt(
+        json['id'] ?? json['device_type_id'] ?? json['deviceTypeId'],
+      ),
       deviceType: name,
     );
   }

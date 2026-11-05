@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
+import '../constants/api_constants.dart';
 import '../constants/app_strings.dart';
 import '../constants/core/secure_storage_service.dart';
 import '../models/order_model.dart';
@@ -17,8 +18,6 @@ class MyProductOrdersScreen extends StatefulWidget {
 }
 
 class _MyProductOrdersScreenState extends State<MyProductOrdersScreen> {
-  static const String _imageBaseUrl = 'https://crackteck.co.in/';
-
   bool _isLoading = true;
   String? _errorMessage;
   List<_OrderDisplayItem> _items = [];
@@ -30,12 +29,7 @@ class _MyProductOrdersScreenState extends State<MyProductOrdersScreen> {
   }
 
   String _normalizeImageUrl(String? raw) {
-    final trimmed = (raw ?? '').trim();
-    if (trimmed.isEmpty) return '';
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://'))
-      return trimmed;
-    if (trimmed.startsWith('/')) return '$_imageBaseUrl${trimmed.substring(1)}';
-    return '$_imageBaseUrl$trimmed';
+    return ApiConstants.resolveImageUrl(raw);
   }
 
   Future<void> _fetchOrders() async {

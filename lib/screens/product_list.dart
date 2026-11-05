@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../constants/api_constants.dart';
+import '../constants/app_colors.dart';
 import '../services/api_service.dart';
 import '../models/product_category_model.dart';
 import '../models/product_model.dart';
@@ -358,7 +360,7 @@ class _ProductScreenState extends State<ProductScreen> {
 
         /// APP BAR
         appBar: AppBar(
-          backgroundColor: const Color(0xFF1F8B00),
+          backgroundColor: AppColors.primary,
           elevation: 0,
 
           title: Text(
@@ -451,9 +453,9 @@ class _ProductScreenState extends State<ProductScreen> {
   /// PRODUCT CARD
   Widget _productCard(BuildContext context, ProductData product) {
     final wp = product.warehouseProduct;
-    final String imageUrl = wp?.mainProductImage != null
-        ? "https://crackteck.co.in/${wp!.mainProductImage}"
-        : "";
+    final String imageUrl = ApiConstants.resolveImageUrl(
+      wp?.mainProductImage,
+    );
 
     return InkWell(
       onTap: () {

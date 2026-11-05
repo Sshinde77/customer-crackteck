@@ -1,7 +1,7 @@
 import 'dart:developer' as developer;
 
-import 'package:customer_cracktreck/routes/app_routes.dart';
-import 'package:customer_cracktreck/routes/route_generator.dart';
+import 'package:srb_computers_customer/routes/app_routes.dart';
+import 'package:srb_computers_customer/routes/route_generator.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -11,6 +11,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:provider/provider.dart';
 
 import 'constants/app_strings.dart';
+import 'constants/app_colors.dart';
 import 'constants/core/navigation_service.dart';
 import 'constants/core/secure_storage_service.dart';
 import 'provider/document_provider.dart';
@@ -77,10 +78,9 @@ Future<void> main() async {
     /// 🔔 Local Notification Setup
     const AndroidInitializationSettings initializationSettingsAndroid =
         AndroidInitializationSettings('@mipmap/ic_launcher');
-    
-    const InitializationSettings initializationSettings = InitializationSettings(
-      android: initializationSettingsAndroid,
-    );
+
+    const InitializationSettings initializationSettings =
+        InitializationSettings(android: initializationSettingsAndroid);
 
     await flutterLocalNotificationsPlugin.initialize(
       settings: initializationSettings,
@@ -91,7 +91,8 @@ Future<void> main() async {
 
     await flutterLocalNotificationsPlugin
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
+          AndroidFlutterLocalNotificationsPlugin
+        >()
         ?.createNotificationChannel(channel);
 
     /// 🔥 Foreground Message Listener
@@ -124,7 +125,6 @@ Future<void> main() async {
 
     /// 📊 Analytics
     await FirebaseAnalytics.instance.logAppOpen();
-
   } catch (e) {
     developer.log('Firebase Initialization Error: $e', error: e);
     print('❌ Firebase Initialization Error: $e');
@@ -192,7 +192,13 @@ class _CrackCustomerTechAppState extends State<CrackCustomerTechApp>
       title: AppStrings.appName,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColors.primary,
+        ).copyWith(
+          primary: AppColors.primary,
+          secondary: AppColors.secondary,
+          error: AppColors.secondary,
+        ),
         useMaterial3: true,
       ),
       initialRoute: AppRoutes.splash,

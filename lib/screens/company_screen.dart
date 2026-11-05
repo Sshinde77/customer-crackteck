@@ -21,7 +21,7 @@ class _CompanyScreenState extends State<CompanyScreen> {
   final TextEditingController _address1Controller = TextEditingController();
   final TextEditingController _address2Controller = TextEditingController();
   final TextEditingController _pincodeController = TextEditingController();
-  
+
   String _city = "";
   String _state = "";
   String _country = "";
@@ -121,7 +121,10 @@ class _CompanyScreenState extends State<CompanyScreen> {
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text('Company Details', style: TextStyle(color: Colors.white)),
+        title: const Text(
+          'Company Details',
+          style: TextStyle(color: Colors.white),
+        ),
         actions: [
           Consumer<CompanyProvider>(
             builder: (context, provider, child) {
@@ -132,13 +135,19 @@ class _CompanyScreenState extends State<CompanyScreen> {
                     child: SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
                     ),
                   ),
                 );
               }
               return IconButton(
-                icon: Icon(_isEditing ? Icons.check : Icons.edit, color: Colors.white),
+                icon: Icon(
+                  _isEditing ? Icons.check : Icons.edit,
+                  color: Colors.white,
+                ),
                 onPressed: () {
                   if (_isEditing) {
                     _handleSave();
@@ -164,50 +173,65 @@ class _CompanyScreenState extends State<CompanyScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                     _buildTextField("Company Name", _companyNameController),
-                     const SizedBox(height: 16),
-                     _buildTextField(
-                       "Company GST Number",
-                       _gstNumberController,
-                       keyboardType: TextInputType.text,
-                       errorText: _gstErrorText,
-                       helperText:
-                           'GSTIN must be 15 characters, for example 22AAAAA0000A1Z5.',
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'[a-zA-Z0-9]'),
-                          ),
-                         LengthLimitingTextInputFormatter(15),
-                         UpperCaseTextFormatter(),
-                       ],
-                       onChanged: (_) {
-                         if (_gstErrorText != null) {
-                           setState(() => _gstErrorText = null);
-                         }
-                       },
-                     ),
-                     const SizedBox(height: 16),
+                    _buildTextField("Company Name", _companyNameController),
+                    const SizedBox(height: 16),
+                    _buildTextField(
+                      "Company GST Number",
+                      _gstNumberController,
+                      keyboardType: TextInputType.text,
+                      errorText: _gstErrorText,
+                      helperText:
+                          'GSTIN must be 15 characters, for example 22AAAAA0000A1Z5.',
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(
+                          RegExp(r'[a-zA-Z0-9]'),
+                        ),
+                        LengthLimitingTextInputFormatter(15),
+                        UpperCaseTextFormatter(),
+                      ],
+                      onChanged: (_) {
+                        if (_gstErrorText != null) {
+                          setState(() => _gstErrorText = null);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 16),
                     _buildTextField("Address Line 1", _address1Controller),
                     const SizedBox(height: 16),
                     _buildTextField("Address Line 2", _address2Controller),
                     const SizedBox(height: 16),
-                    
+
                     if (_isEditing) ...[
-                      const Text("Country, State, City", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.black54)),
+                      const Text(
+                        "Country, State, City",
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black54,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       SelectState(
-                        onCountryChanged: (value) => setState(() => _country = value.replaceAll(' ', '')),
-                        onStateChanged: (value) => setState(() => _state = value.replaceAll(' ', '')),
-                        onCityChanged: (value) => setState(() => _city = value.replaceAll(' ', '')),
+                        onCountryChanged: (value) => setState(
+                          () => _country = value.replaceAll(' ', ''),
+                        ),
+                        onStateChanged: (value) =>
+                            setState(() => _state = value.replaceAll(' ', '')),
+                        onCityChanged: (value) =>
+                            setState(() => _city = value.replaceAll(' ', '')),
                       ),
                     ] else ...[
-                       _buildStaticRow("Country", _country),
-                       _buildStaticRow("State", _state),
-                       _buildStaticRow("City", _city),
+                      _buildStaticRow("Country", _country),
+                      _buildStaticRow("State", _state),
+                      _buildStaticRow("City", _city),
                     ],
-          
+
                     const SizedBox(height: 16),
-                    _buildTextField("Pincode", _pincodeController, keyboardType: TextInputType.number),
+                    _buildTextField(
+                      "Pincode",
+                      _pincodeController,
+                      keyboardType: TextInputType.number,
+                    ),
                   ],
                 ),
               ),
@@ -222,7 +246,14 @@ class _CompanyScreenState extends State<CompanyScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.black54)),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: Colors.black54,
+          ),
+        ),
         const SizedBox(height: 8),
         Container(
           width: double.infinity,
@@ -232,7 +263,10 @@ class _CompanyScreenState extends State<CompanyScreen> {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: Colors.grey.shade300),
           ),
-          child: Text(value.isEmpty ? "Not Available" : value, style: const TextStyle(fontSize: 15, color: Colors.black87)),
+          child: Text(
+            value.isEmpty ? "Not Available" : value,
+            style: const TextStyle(fontSize: 15, color: Colors.black87),
+          ),
         ),
         const SizedBox(height: 16),
       ],
@@ -251,7 +285,14 @@ class _CompanyScreenState extends State<CompanyScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.black54)),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: Colors.black54,
+          ),
+        ),
         const SizedBox(height: 8),
         TextField(
           controller: controller,
@@ -266,17 +307,30 @@ class _CompanyScreenState extends State<CompanyScreen> {
             errorText: errorText,
             helperText: helperText,
             helperMaxLines: 2,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: Colors.grey.shade300)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: Colors.grey.shade300)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.primary)),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: Colors.grey.shade300),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: Colors.grey.shade300),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: AppColors.primary),
+            ),
           ),
         ),
       ],
     );
   }
 
-  String get _normalizedGstNumber => _gstNumberController.text.trim().toUpperCase();
+  String get _normalizedGstNumber =>
+      _gstNumberController.text.trim().toUpperCase();
 
   String? _validateGstNumber(String value) {
     if (value.isEmpty) {

@@ -39,7 +39,10 @@ class CustomerAmcListResponse {
       amcs: listNode is List
           ? listNode
                 .whereType<Map>()
-                .map((item) => CustomerAmc.fromJson(Map<String, dynamic>.from(item)))
+                .map(
+                  (item) =>
+                      CustomerAmc.fromJson(Map<String, dynamic>.from(item)),
+                )
                 .toList()
           : <CustomerAmc>[],
     );
@@ -177,7 +180,10 @@ class CustomerAmc {
     if (value is! List) return const <AmcScheduleMeeting>[];
     return value
         .whereType<Map>()
-        .map((item) => AmcScheduleMeeting.fromJson(Map<String, dynamic>.from(item)))
+        .map(
+          (item) =>
+              AmcScheduleMeeting.fromJson(Map<String, dynamic>.from(item)),
+        )
         .toList();
   }
 
@@ -198,8 +204,9 @@ class CustomerAmc {
         _toMap(json['amc_data']) ??
         _toMap(json['plan_details']) ??
         _toMap(json['plan_detail']);
-    final AmcPlan? plan =
-        planSource == null ? null : AmcPlan.fromJson(planSource);
+    final AmcPlan? plan = planSource == null
+        ? null
+        : AmcPlan.fromJson(planSource);
     final List<CoveredItem> coveredItems = _toCoveredItems(
       json['covered_items'] ??
           json['covered_services'] ??
@@ -316,10 +323,7 @@ class CustomerAmc {
         json['amc_end_date'],
         json['amcEndDate'],
       ]),
-      priorityLevel: _pickText([
-        json['priority_level'],
-        json['priorityLevel'],
-      ]),
+      priorityLevel: _pickText([json['priority_level'], json['priorityLevel']]),
       totalAmount: _pickText([
         json['total_amount'],
         json['totalAmount'],
@@ -349,7 +353,8 @@ class CustomerAmc {
   String get displayTitle =>
       _pickText([planName, amcPlan?.planName, 'AMC Service']) ?? 'AMC Service';
 
-  String get displayCode => _pickText([amcNumber, planCode, amcPlan?.planCode]) ?? '';
+  String get displayCode =>
+      _pickText([amcNumber, planCode, amcPlan?.planCode]) ?? '';
 
   String get displayDescription =>
       _pickText([description, amcPlan?.description]) ?? '';
@@ -362,7 +367,8 @@ class CustomerAmc {
   String get displayRequestDate =>
       _pickText([requestDate, startDate, createdAt]) ?? '';
 
-  String get displayStatus => _pickText([status, amcPlan?.status, 'pending']) ?? 'pending';
+  String get displayStatus =>
+      _pickText([status, amcPlan?.status, 'pending']) ?? 'pending';
 
   String get displayScheduledMeetingsCount =>
       scheduleMeetingsCount?.toString() ?? '-';
@@ -377,16 +383,20 @@ class CustomerAmc {
       _pickText([totalVisits, amcPlan?.totalVisits, '0']) ?? '0';
 
   String get displayPlanCost =>
-      _pickText([planCost, amcPlan?.planCost, totalAmount, amcPlan?.totalCost]) ??
+      _pickText([
+        planCost,
+        amcPlan?.planCost,
+        totalAmount,
+        amcPlan?.totalCost,
+      ]) ??
       '0';
 
   String get displayTotalAmount =>
       _pickText([totalAmount, amcPlan?.totalCost, amcPlan?.planCost]) ?? '0';
 
-  List<AmcScheduleMeeting> get completedScheduleMeetings =>
-      scheduleMeetings
-          .where((meeting) => meeting.isCompleted)
-          .toList(growable: false);
+  List<AmcScheduleMeeting> get completedScheduleMeetings => scheduleMeetings
+      .where((meeting) => meeting.isCompleted)
+      .toList(growable: false);
 
   bool get hasCoveredItems => coveredItems.isNotEmpty;
 }
@@ -441,9 +451,7 @@ class AmcScheduleMeeting {
       ),
       amcId: _toInt(json['amc_id'] ?? json['amcId']),
       scheduledAt: _toText(json['scheduled_at'] ?? json['scheduledAt']),
-      rescheduledAt: _toText(
-        json['rescheduled_at'] ?? json['rescheduledAt'],
-      ),
+      rescheduledAt: _toText(json['rescheduled_at'] ?? json['rescheduledAt']),
       completedAt: _toText(json['completed_at'] ?? json['completedAt']),
       remarks: _toText(json['remarks']),
       report: _toText(json['report']),

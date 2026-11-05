@@ -67,7 +67,8 @@ class _MyServiceRequestScreenState extends State<MyServiceRequestScreen> {
         final invoices = invoiceResponse.success && invoiceResponse.data != null
             ? invoiceResponse.data!.map(InvoiceModel.fromJson).toList()
             : <InvoiceModel>[];
-        final Map<String, RewardCoupon> rewardsBySource = <String, RewardCoupon>{};
+        final Map<String, RewardCoupon> rewardsBySource =
+            <String, RewardCoupon>{};
         for (final request in requests) {
           if (!request.isDone) continue;
           final reward = await RewardLocalService.instance.getRewardBySource(
@@ -108,7 +109,12 @@ class _MyServiceRequestScreenState extends State<MyServiceRequestScreen> {
       return 'SRV${request.id}';
     }
 
-    final fallback = (request.requestId ?? request.serviceCode ?? request.serviceName ?? 'UNKNOWN').trim();
+    final fallback =
+        (request.requestId ??
+                request.serviceCode ??
+                request.serviceName ??
+                'UNKNOWN')
+            .trim();
     return 'SRV$fallback';
   }
 
@@ -285,7 +291,9 @@ class _MyServiceRequestScreenState extends State<MyServiceRequestScreen> {
 
   Widget _buildRequestCard(ServiceRequestListItem request) {
     final isDone = request.isDone;
-    final hasClaimedReward = _rewardsBySource.containsKey(_rewardSourceIdFor(request));
+    final hasClaimedReward = _rewardsBySource.containsKey(
+      _rewardSourceIdFor(request),
+    );
     final invoice = _findInvoiceForRequest(request);
     return GestureDetector(
       onTap: () {
@@ -356,11 +364,13 @@ class _MyServiceRequestScreenState extends State<MyServiceRequestScreen> {
               _formatRequestDate(request.displayRequestDate),
             ),
             _buildInfoRow('Status', request.displayStatus),
-            if (invoice != null) _buildInfoRow('Invoice', invoice.invoiceNumber),
-            if (invoice != null) _buildInfoRow(
-              'Amount',
-              _formatAmount(invoice.grandTotal, invoice.currency),
-            ),
+            if (invoice != null)
+              _buildInfoRow('Invoice', invoice.invoiceNumber),
+            if (invoice != null)
+              _buildInfoRow(
+                'Amount',
+                _formatAmount(invoice.grandTotal, invoice.currency),
+              ),
             if (isDone) ...[
               const SizedBox(height: 16),
               Row(
@@ -390,7 +400,7 @@ class _MyServiceRequestScreenState extends State<MyServiceRequestScreen> {
                     child: ElevatedButton(
                       onPressed: () => _openRewardPopup(request),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1A73E8),
+                        backgroundColor: AppColors.primary,
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -408,8 +418,7 @@ class _MyServiceRequestScreenState extends State<MyServiceRequestScreen> {
                   ),
                 ],
               ),
-
-          ],
+            ],
           ],
         ),
       ),
@@ -437,9 +446,9 @@ class _MyServiceRequestScreenState extends State<MyServiceRequestScreen> {
 
     final uri = Uri.tryParse(invoice.invoicePdf);
     if (uri == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invalid invoice PDF link')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Invalid invoice PDF link')));
       return;
     }
 
@@ -794,7 +803,10 @@ class _FeedbackDialogState extends State<_FeedbackDialog> {
                 padding: const EdgeInsets.fromLTRB(20, 18, 12, 18),
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Color(0xFFE8F7EF), Color(0xFFDDF6E8)],
+                    colors: [
+                      AppColors.primarySurface,
+                      AppColors.secondarySurface,
+                    ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),

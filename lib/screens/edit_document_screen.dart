@@ -42,7 +42,9 @@ class _EditDocumentScreenState extends State<EditDocumentScreen> {
   void initState() {
     super.initState();
     _numberController = TextEditingController(
-      text: widget.initialNumber.trim() == 'Not provided' ? '' : widget.initialNumber,
+      text: widget.initialNumber.trim() == 'Not provided'
+          ? ''
+          : widget.initialNumber,
     );
   }
 
@@ -149,13 +151,21 @@ class _EditDocumentScreenState extends State<EditDocumentScreen> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result.message ?? '${isAadhar ? "Aadhar" : "PAN"} saved')),
+        SnackBar(
+          content: Text(
+            result.message ?? '${isAadhar ? "Aadhar" : "PAN"} saved',
+          ),
+        ),
       );
       Navigator.pop(context, true);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: ${e.toString().replaceAll('Exception: ', '')}')),
+          SnackBar(
+            content: Text(
+              'Error: ${e.toString().replaceAll('Exception: ', '')}',
+            ),
+          ),
         );
       }
     } finally {
@@ -174,10 +184,7 @@ class _EditDocumentScreenState extends State<EditDocumentScreen> {
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          widget.title,
-          style: const TextStyle(color: Colors.white),
-        ),
+        title: Text(widget.title, style: const TextStyle(color: Colors.white)),
       ),
       body: SafeArea(
         child: Column(
@@ -196,52 +203,56 @@ class _EditDocumentScreenState extends State<EditDocumentScreen> {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                     TextField(
-                       controller: _numberController,
-                       keyboardType: _isAadhar
-                           ? TextInputType.number
-                           : TextInputType.text,
-                       inputFormatters: _documentInputFormatters,
-                       textCapitalization: _isAadhar
-                           ? TextCapitalization.none
-                           : TextCapitalization.characters,
-                       onChanged: (_) {
-                         if (_numberErrorText != null) {
-                           setState(() => _numberErrorText = null);
-                         }
-                       },
-                       decoration: InputDecoration(
-                         isDense: true,
-                         contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                         errorText: _numberErrorText,
-                         helperText: _documentHelperText,
-                         helperMaxLines: 2,
-                       ),
-                       style: const TextStyle(
-                         fontSize: 16,
+                    TextField(
+                      controller: _numberController,
+                      keyboardType: _isAadhar
+                          ? TextInputType.number
+                          : TextInputType.text,
+                      inputFormatters: _documentInputFormatters,
+                      textCapitalization: _isAadhar
+                          ? TextCapitalization.none
+                          : TextCapitalization.characters,
+                      onChanged: (_) {
+                        if (_numberErrorText != null) {
+                          setState(() => _numberErrorText = null);
+                        }
+                      },
+                      decoration: InputDecoration(
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                        errorText: _numberErrorText,
+                        helperText: _documentHelperText,
+                        helperMaxLines: 2,
+                      ),
+                      style: const TextStyle(
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 25),
-                    
+
                     _buildUploadBox(
                       title: "${widget.title} Front Image",
                       image: _frontImage,
-                      onTap: (_isSaving || _isPickingImage) ? null : () => _pickImage(true),
+                      onTap: (_isSaving || _isPickingImage)
+                          ? null
+                          : () => _pickImage(true),
                     ),
-                    
+
                     const SizedBox(height: 16),
-                    
+
                     _buildUploadBox(
                       title: "${widget.title} Back Image",
                       image: _backImage,
-                      onTap: (_isSaving || _isPickingImage) ? null : () => _pickImage(false),
+                      onTap: (_isSaving || _isPickingImage)
+                          ? null
+                          : () => _pickImage(false),
                     ),
                   ],
                 ),
               ),
             ),
-            
+
             Padding(
               padding: const EdgeInsets.all(20),
               child: SizedBox(
@@ -255,20 +266,23 @@ class _EditDocumentScreenState extends State<EditDocumentScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: _isSaving 
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                      )
-                    : const Text(
-                        "Save",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                  child: _isSaving
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          "Save",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
                 ),
               ),
             ),
@@ -278,7 +292,11 @@ class _EditDocumentScreenState extends State<EditDocumentScreen> {
     );
   }
 
-  Widget _buildUploadBox({required String title, File? image, required VoidCallback? onTap}) {
+  Widget _buildUploadBox({
+    required String title,
+    File? image,
+    required VoidCallback? onTap,
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -286,7 +304,10 @@ class _EditDocumentScreenState extends State<EditDocumentScreen> {
         height: 120,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.green.shade200, width: 2),
+          border: Border.all(
+            color: AppColors.primary.withValues(alpha: 0.18),
+            width: 2,
+          ),
         ),
         child: image != null
             ? ClipRRect(
@@ -308,16 +329,22 @@ class _EditDocumentScreenState extends State<EditDocumentScreen> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      border: Border.all(color: Colors.green, width: 1.5),
+                      border: Border.all(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.file_upload_outlined, color: Colors.green),
+                    child: const Icon(
+                      Icons.file_upload_outlined,
+                      color: AppColors.primary,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   const Text(
                     "Click to upload",
                     style: TextStyle(
-                      color: Colors.green,
+                      color: AppColors.primary,
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                     ),
@@ -325,10 +352,7 @@ class _EditDocumentScreenState extends State<EditDocumentScreen> {
                   const SizedBox(height: 4),
                   Text(
                     "$title in PNG or JPG (max. 2Mb)",
-                    style: TextStyle(
-                      color: Colors.grey.shade400,
-                      fontSize: 11,
-                    ),
+                    style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
                   ),
                 ],
               ),
@@ -338,9 +362,9 @@ class _EditDocumentScreenState extends State<EditDocumentScreen> {
 
   void _showSnackBar(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _showPermissionDialog(String permissionName) async {
@@ -376,7 +400,9 @@ class _EditDocumentScreenState extends State<EditDocumentScreen> {
 
   String get _normalizedDocumentNumber {
     final value = _numberController.text.trim();
-    return _isAadhar ? value.replaceAll(RegExp(r'\s+'), '') : value.toUpperCase();
+    return _isAadhar
+        ? value.replaceAll(RegExp(r'\s+'), '')
+        : value.toUpperCase();
   }
 
   List<TextInputFormatter> get _documentInputFormatters {

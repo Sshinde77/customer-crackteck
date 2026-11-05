@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import '../constants/api_constants.dart';
 import '../constants/core/secure_storage_service.dart';
 import '../models/api_response.dart';
+import 'api_logging_client.dart';
 import 'api_service.dart';
 import 'session_manager.dart';
 
@@ -16,6 +17,7 @@ class AuthService {
   AuthService._();
 
   static final AuthService instance = AuthService._();
+  final http.Client _httpClient = ApiLoggingClient(http.Client());
   final ApiService _apiService = ApiService.instance;
 
   Future<void> _persistAuthenticatedSession({
@@ -89,7 +91,7 @@ class AuthService {
         if (roleId != null) 'role_id': roleId,
       };
 
-      final response = await http
+      final response = await _httpClient
           .post(
             Uri.parse(ApiConstants.googlelogin),
             headers: const <String, String>{
@@ -110,9 +112,8 @@ class AuthService {
 
       if (!isHtml &&
           (response.statusCode == 200 || response.statusCode == 201)) {
-        final bool success = _readBool(
-              jsonResponse['success'],
-            ) ??
+        final bool success =
+            _readBool(jsonResponse['success']) ??
             _readBool(jsonResponse['status']) ??
             false;
         if (!success) {
@@ -211,7 +212,7 @@ class AuthService {
         'role_id': roleId,
       };
 
-      final response = await http
+      final response = await _httpClient
           .post(
             Uri.parse(ApiConstants.emailPasswordLogin),
             headers: const <String, String>{
@@ -232,9 +233,8 @@ class AuthService {
 
       if (!isHtml &&
           (response.statusCode == 200 || response.statusCode == 201)) {
-        final bool success = _readBool(
-              jsonResponse['success'],
-            ) ??
+        final bool success =
+            _readBool(jsonResponse['success']) ??
             _readBool(jsonResponse['status']) ??
             true;
 
@@ -269,7 +269,8 @@ class AuthService {
         if (!session.isAuthenticated) {
           return ApiResponse<Map<String, dynamic>>(
             success: false,
-            message: 'Login succeeded but session setup failed. Please try again.',
+            message:
+                'Login succeeded but session setup failed. Please try again.',
             data: payload,
           );
         }
@@ -327,16 +328,14 @@ class AuthService {
     required int roleId,
   }) async {
     try {
-      final uri = Uri.parse(
-        ApiConstants.forgotPasswordSendCode,
-      ).replace(
+      final uri = Uri.parse(ApiConstants.forgotPasswordSendCode).replace(
         queryParameters: <String, String>{
           'email': email.trim(),
           'role_id': roleId.toString(),
         },
       );
 
-      final response = await http
+      final response = await _httpClient
           .post(
             uri,
             headers: const <String, String>{
@@ -352,7 +351,8 @@ class AuthService {
 
       final jsonResponse = _safeJsonDecode(response.body);
       final bool isHtml = jsonResponse['isHtml'] == true;
-      final bool success = _readBool(jsonResponse['success']) ??
+      final bool success =
+          _readBool(jsonResponse['success']) ??
           _readBool(jsonResponse['status']) ??
           (response.statusCode == 200 || response.statusCode == 201);
 
@@ -411,9 +411,7 @@ class AuthService {
     required String code,
   }) async {
     try {
-      final uri = Uri.parse(
-        ApiConstants.forgotPasswordVerifyCode,
-      ).replace(
+      final uri = Uri.parse(ApiConstants.forgotPasswordVerifyCode).replace(
         queryParameters: <String, String>{
           'email': email.trim(),
           'role_id': roleId.toString(),
@@ -421,7 +419,7 @@ class AuthService {
         },
       );
 
-      final response = await http
+      final response = await _httpClient
           .post(
             uri,
             headers: const <String, String>{
@@ -437,7 +435,8 @@ class AuthService {
 
       final jsonResponse = _safeJsonDecode(response.body);
       final bool isHtml = jsonResponse['isHtml'] == true;
-      final bool success = _readBool(jsonResponse['success']) ??
+      final bool success =
+          _readBool(jsonResponse['success']) ??
           _readBool(jsonResponse['status']) ??
           (response.statusCode == 200 || response.statusCode == 201);
 
@@ -497,9 +496,7 @@ class AuthService {
     required String passwordConfirmation,
   }) async {
     try {
-      final uri = Uri.parse(
-        ApiConstants.forgotPasswordReset,
-      ).replace(
+      final uri = Uri.parse(ApiConstants.forgotPasswordReset).replace(
         queryParameters: <String, String>{
           'email': email.trim(),
           'role_id': roleId.toString(),
@@ -508,7 +505,7 @@ class AuthService {
         },
       );
 
-      final response = await http
+      final response = await _httpClient
           .post(
             uri,
             headers: const <String, String>{
@@ -524,7 +521,8 @@ class AuthService {
 
       final jsonResponse = _safeJsonDecode(response.body);
       final bool isHtml = jsonResponse['isHtml'] == true;
-      final bool success = _readBool(jsonResponse['success']) ??
+      final bool success =
+          _readBool(jsonResponse['success']) ??
           _readBool(jsonResponse['status']) ??
           (response.statusCode == 200 || response.statusCode == 201);
 

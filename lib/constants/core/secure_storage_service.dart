@@ -63,7 +63,9 @@ class SecureStorageService {
   /// Get the currently stored refresh token (if any).
   static Future<String?> getRefreshToken() async {
     await _ensureInitialized();
-    _refreshToken = _normalizedString(await _storage.read(key: _refreshTokenKey));
+    _refreshToken = _normalizedString(
+      await _storage.read(key: _refreshTokenKey),
+    );
     return _refreshToken;
   }
 

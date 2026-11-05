@@ -5,7 +5,9 @@ class AadharCardResponse {
 
   factory AadharCardResponse.fromJson(Map<String, dynamic> json) {
     return AadharCardResponse(
-      aadharCard: json['aadhar_card'] != null ? AadharCard.fromJson(json['aadhar_card']) : null,
+      aadharCard: json['aadhar_card'] != null
+          ? AadharCard.fromJson(json['aadhar_card'])
+          : null,
     );
   }
 }
@@ -32,7 +34,9 @@ class AadharCard {
   factory AadharCard.fromJson(Map<String, dynamic> json) {
     return AadharCard(
       id: json['id'],
-      customerId: json['customer_id'] is String ? int.tryParse(json['customer_id']) : json['customer_id'],
+      customerId: json['customer_id'] is String
+          ? int.tryParse(json['customer_id'])
+          : json['customer_id'],
       aadharNumber: json['aadhar_number'],
       aadharFrontPath: json['aadhar_front_path'],
       aadharBackPath: json['aadhar_back_path'],

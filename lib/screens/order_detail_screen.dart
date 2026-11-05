@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../constants/app_colors.dart';
+import '../constants/api_constants.dart';
 import '../constants/app_strings.dart';
 import '../constants/core/secure_storage_service.dart';
 import '../models/api_response.dart';
@@ -32,8 +33,6 @@ class OrderDetailScreen extends StatefulWidget {
 }
 
 class _OrderDetailScreenState extends State<OrderDetailScreen> {
-  static const String _imageBaseUrl = 'https://crackteck.co.in/';
-
   bool _isLoading = true;
   bool _isCancelling = false;
   bool _isReturning = false;
@@ -56,19 +55,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   String _normalizeImageUrl(String? raw) {
-    final trimmed = (raw ?? '').trim();
-    if (trimmed.isEmpty) return '';
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
-    if (trimmed.startsWith('/')) return '$_imageBaseUrl${trimmed.substring(1)}';
-    return '$_imageBaseUrl$trimmed';
+    return ApiConstants.resolveImageUrl(raw);
   }
 
   String _normalizeInvoiceUrl(String? raw) {
     final trimmed = (raw ?? '').trim();
     if (trimmed.isEmpty) return '';
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
-    if (trimmed.startsWith('/')) return '$_imageBaseUrl${trimmed.substring(1)}';
-    return '$_imageBaseUrl$trimmed';
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://'))
+      return trimmed;
+    return ApiConstants.resolveImageUrl(trimmed);
   }
 
   Future<void> _fetchOrderDetails() async {
@@ -78,7 +73,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     });
 
     try {
-      final int roleId = (await SecureStorageService.getRoleId()) ?? AppStrings.roleId;
+      final int roleId =
+          (await SecureStorageService.getRoleId()) ?? AppStrings.roleId;
       final int? customerId = await SecureStorageService.getUserId();
 
       if (customerId == null) {
@@ -148,7 +144,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
     if (widget.productId != null) {
       for (final item in items) {
-        if (item.productId == widget.productId || item.product?.id == widget.productId) {
+        if (item.productId == widget.productId ||
+            item.product?.id == widget.productId) {
           return item;
         }
       }
@@ -204,7 +201,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     return months[month - 1];
   }
 
-  Widget _buildInfoRow(String label, String value, {Color? valueColor, bool boldValue = false}) {
+  Widget _buildInfoRow(
+    String label,
+    String value, {
+    Color? valueColor,
+    bool boldValue = false,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
@@ -272,13 +274,16 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     });
 
     try {
-      final int roleId = (await SecureStorageService.getRoleId()) ?? AppStrings.roleId;
+      final int roleId =
+          (await SecureStorageService.getRoleId()) ?? AppStrings.roleId;
       final int? customerId = await SecureStorageService.getUserId();
 
       if (customerId == null) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Customer id missing. Please login again.')),
+          const SnackBar(
+            content: Text('Customer id missing. Please login again.'),
+          ),
         );
         return;
       }
@@ -295,9 +300,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         SnackBar(
           content: Text(
             response.message ??
-                (response.success ? 'Order cancelled successfully' : 'Failed to cancel order'),
+                (response.success
+                    ? 'Order cancelled successfully'
+                    : 'Failed to cancel order'),
           ),
-          backgroundColor: response.success ? Colors.green : Colors.red,
+          backgroundColor: response.success
+              ? AppColors.primary
+              : AppColors.secondary,
         ),
       );
 
@@ -370,13 +379,16 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         _isReturning = true;
       });
 
-      final int roleId = (await SecureStorageService.getRoleId()) ?? AppStrings.roleId;
+      final int roleId =
+          (await SecureStorageService.getRoleId()) ?? AppStrings.roleId;
       final int? customerId = await SecureStorageService.getUserId();
 
       if (customerId == null) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Customer id missing. Please login again.')),
+          const SnackBar(
+            content: Text('Customer id missing. Please login again.'),
+          ),
         );
         return;
       }
@@ -394,9 +406,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         SnackBar(
           content: Text(
             response.message ??
-                (response.success ? 'Order returned successfully' : 'Failed to return order'),
+                (response.success
+                    ? 'Order returned successfully'
+                    : 'Failed to return order'),
           ),
-          backgroundColor: response.success ? Colors.green : Colors.red,
+          backgroundColor: response.success
+              ? AppColors.primary
+              : AppColors.secondary,
         ),
       );
 
@@ -427,9 +443,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
     final uri = Uri.tryParse(invoiceUrl);
     if (uri == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invalid invoice link')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Invalid invoice link')));
       return;
     }
 
@@ -471,8 +487,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       });
 
       try {
-        final ApiResponse<Map<String, dynamic>> response =
-            await ApiService.instance.claimReward(
+        final ApiResponse<Map<String, dynamic>> response = await ApiService
+            .instance
+            .claimReward(
               orderId: widget.orderId,
               roleId: roleId,
               userId: customerId,
@@ -500,7 +517,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(response.message ?? 'Reward added successfully'),
-            backgroundColor: Colors.green,
+            backgroundColor: AppColors.primary,
           ),
         );
       } finally {
@@ -571,8 +588,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       couponDetails['end_date'],
       couponDetails['valid_till'],
     ], fallback: 'Valid for limited time');
-    final rewardId = (rewardDetails['reward_id'] ?? payload['reward_id'] ?? widget.orderId)
-        .toString();
+    final rewardId =
+        (rewardDetails['reward_id'] ?? payload['reward_id'] ?? widget.orderId)
+            .toString();
     final createdAt = _pickFirstText([
       rewardDetails['created_at'],
       payload['created_at'],
@@ -684,182 +702,205 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         child: _isLoading
             ? const AppLoadingScreen(message: 'Loading your order details.')
             : _errorMessage != null
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            _errorMessage!,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(color: Colors.red),
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _errorMessage!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.red),
+                      ),
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        onPressed: _fetchOrderDetails,
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : RefreshIndicator(
+                onRefresh: _fetchOrderDetails,
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey.shade200),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
                           ),
-                          const SizedBox(height: 12),
-                          ElevatedButton(
-                            onPressed: _fetchOrderDetails,
-                            child: const Text('Retry'),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 90,
+                            height: 90,
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade100,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: imageUrl.isNotEmpty
+                                ? Image.network(
+                                    imageUrl,
+                                    fit: BoxFit.contain,
+                                    errorBuilder:
+                                        (context, error, stackTrace) =>
+                                            const Icon(
+                                              Icons.image_not_supported,
+                                              color: Colors.grey,
+                                            ),
+                                  )
+                                : const Icon(
+                                    Icons.image,
+                                    color: Colors.grey,
+                                    size: 42,
+                                  ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  productName,
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                OrderStatusBadge(status: rawOrderStatus),
+                              ],
+                            ),
                           ),
                         ],
                       ),
                     ),
-                  )
-                : RefreshIndicator(
-                    onRefresh: _fetchOrderDetails,
-                    child: ListView(
-                      padding: const EdgeInsets.all(16),
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.grey.shade200),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.05),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey.shade200),
+                      ),
+                      child: Column(
+                        children: [
+                          _buildInfoRow(
+                            'Order Number',
+                            _safeText(order?.orderNumber),
                           ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 90,
-                                height: 90,
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Colors.grey.shade100,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: imageUrl.isNotEmpty
-                                    ? Image.network(
-                                        imageUrl,
-                                        fit: BoxFit.contain,
-                                        errorBuilder: (context, error, stackTrace) =>
-                                            const Icon(Icons.image_not_supported, color: Colors.grey),
-                                      )
-                                    : const Icon(Icons.image, color: Colors.grey, size: 42),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      productName,
-                                      style: const TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.black87,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    OrderStatusBadge(status: rawOrderStatus),
-                                  ],
-                                ),
-                              ),
-                            ],
+                          _buildInfoRow('Order Status', orderStatus),
+                          _buildInfoRow('Payment Status', paymentStatus),
+                          _buildInfoRow(
+                            'Quantity',
+                            '${item?.quantity ?? order?.totalItems ?? 0}',
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                        Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.grey.shade200),
+                          _buildInfoRow(
+                            'Item Price',
+                            'Rs ${_safeText(item?.price, fallback: '0')}',
                           ),
-                          child: Column(
-                            children: [
-                              _buildInfoRow('Order Number', _safeText(order?.orderNumber)),
-                              _buildInfoRow('Order Status', orderStatus),
-                              _buildInfoRow('Payment Status', paymentStatus),
-                              _buildInfoRow('Quantity', '${item?.quantity ?? order?.totalItems ?? 0}'),
-                              _buildInfoRow('Item Price', 'Rs ${_safeText(item?.price, fallback: '0')}'),
-                              _buildInfoRow('Subtotal', 'Rs ${_safeText(order?.subtotal, fallback: '0')}'),
-                              _buildInfoRow('Tax Amount', 'Rs ${_safeText(order?.taxAmount, fallback: '0')}'),
-                              _buildInfoRow(
-                                'Shipping Charges',
-                                'Rs ${_safeText(order?.shippingCharges, fallback: '0')}',
-                              ),
-                              _buildInfoRow(
-                                'Grand Total',
-                                'Rs ${_safeText(order?.grandTotal ?? order?.subtotal, fallback: '0')}',
-                                boldValue: true,
-                              ),
-                              _buildInfoRow(
-                                'Ordered On',
-                                _formatDateTime(order?.createdAt),
-                              ),
-                              if (isDelivered &&
-                                  (order?.deliveredAt ?? '').trim().isNotEmpty)
-                                _buildInfoRow(
-                                  'Delivered On',
-                                  _formatDateTime(order?.deliveredAt),
-                                ),
-                              _buildInfoRow(
-                                'Expected Delivery Date',
-                                _formatDateTime(
-                                  order?.expectedDeliveryDate,
-                                  includeTime: false,
-                                ),
-                              ),
-                            ],
+                          _buildInfoRow(
+                            'Subtotal',
+                            'Rs ${_safeText(order?.subtotal, fallback: '0')}',
                           ),
-                        ),
-                        if (showRewardSection) ...[
-                          const SizedBox(height: 16),
-                          ClaimRewardButton(
-                            hasClaimed: _reward != null,
-                            onPressed: _openRewardPopup,
+                          _buildInfoRow(
+                            'Tax Amount',
+                            'Rs ${_safeText(order?.taxAmount, fallback: '0')}',
                           ),
-                        ],
-                        if (isDelivered) ...[
-                          const SizedBox(height: 16),
-                          _buildActionButton(
-                            label: 'Download Invoice',
-                            backgroundColor: Colors.green,
-                            onPressed: _downloadInvoice,
+                          _buildInfoRow(
+                            'Shipping Charges',
+                            'Rs ${_safeText(order?.shippingCharges, fallback: '0')}',
                           ),
-                        ],
-                        if (canCancel || canReplace) ...[
-                          const SizedBox(height: 16),
-                          if (canCancel)
-                            _buildActionButton(
-                              label: 'Cancel Order',
-                              backgroundColor: Colors.red,
-                              onPressed: _isCancelling ? null : _cancelOrder,
-                              isLoading: _isCancelling,
+                          _buildInfoRow(
+                            'Grand Total',
+                            'Rs ${_safeText(order?.grandTotal ?? order?.subtotal, fallback: '0')}',
+                            boldValue: true,
+                          ),
+                          _buildInfoRow(
+                            'Ordered On',
+                            _formatDateTime(order?.createdAt),
+                          ),
+                          if (isDelivered &&
+                              (order?.deliveredAt ?? '').trim().isNotEmpty)
+                            _buildInfoRow(
+                              'Delivered On',
+                              _formatDateTime(order?.deliveredAt),
                             ),
-                          if (canCancel && canReplace) const SizedBox(height: 12),
-                          if (canReplace)
-                            _buildActionButton(
-                              label: 'Return Order',
-                              backgroundColor: AppColors.primary,
-                              onPressed: _isReturning ? null : _returnOrder,
-                              isLoading: _isReturning,
+                          _buildInfoRow(
+                            'Expected Delivery Date',
+                            _formatDateTime(
+                              order?.expectedDeliveryDate,
+                              includeTime: false,
                             ),
+                          ),
                         ],
-                        // if (_reward != null) ...[
-                        //   const SizedBox(height: 16),
-                        //   _buildActionButton(
-                        //     label: 'View My Rewards',
-                        //     backgroundColor: const Color(0xFF1A73E8),
-                        //     onPressed: () {
-                        //       Navigator.push(
-                        //         context,
-                        //         MaterialPageRoute(
-                        //           builder: (_) => const RewardsScreen(),
-                        //         ),
-                        //       );
-                        //     },
-                        //   ),
-                        // ],
-                      ],
+                      ),
                     ),
-                  ),
+                    if (showRewardSection) ...[
+                      const SizedBox(height: 16),
+                      ClaimRewardButton(
+                        hasClaimed: _reward != null,
+                        onPressed: _openRewardPopup,
+                      ),
+                    ],
+                    if (isDelivered) ...[
+                      const SizedBox(height: 16),
+                      _buildActionButton(
+                        label: 'Download Invoice',
+                        backgroundColor: AppColors.primary,
+                        onPressed: _downloadInvoice,
+                      ),
+                    ],
+                    if (canCancel || canReplace) ...[
+                      const SizedBox(height: 16),
+                      if (canCancel)
+                        _buildActionButton(
+                          label: 'Cancel Order',
+                          backgroundColor: Colors.red,
+                          onPressed: _isCancelling ? null : _cancelOrder,
+                          isLoading: _isCancelling,
+                        ),
+                      if (canCancel && canReplace) const SizedBox(height: 12),
+                      if (canReplace)
+                        _buildActionButton(
+                          label: 'Return Order',
+                          backgroundColor: AppColors.primary,
+                          onPressed: _isReturning ? null : _returnOrder,
+                          isLoading: _isReturning,
+                        ),
+                    ],
+                    // if (_reward != null) ...[
+                    //   const SizedBox(height: 16),
+                    //   _buildActionButton(
+                    //     label: 'View My Rewards',
+                    //     backgroundColor: const Color(0xFF1A73E8),
+                    //     onPressed: () {
+                    //       Navigator.push(
+                    //         context,
+                    //         MaterialPageRoute(
+                    //           builder: (_) => const RewardsScreen(),
+                    //         ),
+                    //       );
+                    //     },
+                    //   ),
+                    // ],
+                  ],
+                ),
+              ),
       ),
     );
   }

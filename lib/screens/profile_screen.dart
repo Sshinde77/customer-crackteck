@@ -10,6 +10,7 @@ import '../widgets/app_loading_screen.dart';
 import 'invoice_list_screen.dart';
 import 'my_amc_services_screen.dart';
 import 'rewards_screen.dart';
+import 'legal_documents_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -160,7 +161,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     onTap: () {
                       Navigator.pushNamed(
                         context,
-                          AppRoutes.personalInfo,
+                        AppRoutes.personalInfo,
                       ).then((_) => _fetchProfileData());
                     },
                   ),
@@ -242,6 +243,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _buildProfileOption(
                     Icons.privacy_tip_outlined,
                     'Privacy policy',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const LegalDocumentsScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _buildProfileOption(
+                    Icons.gavel_outlined,
+                    'Terms & conditions',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const LegalDocumentsScreen(initialTab: 1),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -292,7 +313,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         border: Border.all(color: Colors.grey.shade200),
       ),
       child: ListTile(
-        leading: Icon(icon, color: Colors.green.shade700, size: 24),
+        leading: Icon(icon, color: AppColors.primary, size: 24),
         title: Text(
           title,
           style: const TextStyle(
@@ -303,7 +324,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         trailing: const Icon(
           Icons.arrow_forward,
-          color: Colors.green,
+          color: AppColors.primary,
           size: 20,
         ),
         onTap:

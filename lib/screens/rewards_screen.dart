@@ -34,19 +34,22 @@ class _RewardsScreenState extends State<RewardsScreen> {
     });
 
     final response = await ApiService.instance.getRewardsList();
-    final scratchedRewardIds =
-        await RewardScratchStateService.instance.getScratchedRewardIds();
+    final scratchedRewardIds = await RewardScratchStateService.instance
+        .getScratchedRewardIds();
     if (!mounted) return;
 
     setState(() {
       _rewards = (response.data ?? <RewardCoupon>[])
           .map(
             (reward) => reward.copyWith(
-              scratched: reward.scratched || scratchedRewardIds.contains(reward.id),
+              scratched:
+                  reward.scratched || scratchedRewardIds.contains(reward.id),
             ),
           )
           .toList();
-      _errorMessage = response.success ? null : response.message ?? 'Failed to load rewards';
+      _errorMessage = response.success
+          ? null
+          : response.message ?? 'Failed to load rewards';
       _isLoading = false;
     });
   }
@@ -119,10 +122,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
                   const Text(
                     'Unable to load rewards',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -291,7 +291,9 @@ class _RewardsScreenState extends State<RewardsScreen> {
                       return RewardListItem(
                         reward: reward,
                         onTap: () => _openReward(reward),
-                        onCopyCode: reward.scratched ? () => _copyRewardCode(reward) : null,
+                        onCopyCode: reward.scratched
+                            ? () => _copyRewardCode(reward)
+                            : null,
                       );
                     }),
                 ],

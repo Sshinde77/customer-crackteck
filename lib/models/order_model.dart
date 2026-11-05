@@ -8,9 +8,9 @@ class OrderListModel {
     return OrderListModel(
       orders: rawOrders is List
           ? rawOrders
-              .whereType<Map>()
-              .map((e) => OrderModel.fromJson(Map<String, dynamic>.from(e)))
-              .toList()
+                .whereType<Map>()
+                .map((e) => OrderModel.fromJson(Map<String, dynamic>.from(e)))
+                .toList()
           : null,
     );
   }
@@ -95,19 +95,26 @@ class OrderModel {
         : json['invoice'] is Map
         ? Map<String, dynamic>.from(json['invoice'] as Map)
         : json['invoice_detail'] is Map<String, dynamic>
-        ? Map<String, dynamic>.from(json['invoice_detail'] as Map<String, dynamic>)
+        ? Map<String, dynamic>.from(
+            json['invoice_detail'] as Map<String, dynamic>,
+          )
         : json['invoice_detail'] is Map
         ? Map<String, dynamic>.from(json['invoice_detail'] as Map)
         : json['invoice_details'] is Map<String, dynamic>
-        ? Map<String, dynamic>.from(json['invoice_details'] as Map<String, dynamic>)
+        ? Map<String, dynamic>.from(
+            json['invoice_details'] as Map<String, dynamic>,
+          )
         : json['invoice_details'] is Map
         ? Map<String, dynamic>.from(json['invoice_details'] as Map)
         : json['order_invoice'] is Map<String, dynamic>
-        ? Map<String, dynamic>.from(json['order_invoice'] as Map<String, dynamic>)
+        ? Map<String, dynamic>.from(
+            json['order_invoice'] as Map<String, dynamic>,
+          )
         : json['order_invoice'] is Map
         ? Map<String, dynamic>.from(json['order_invoice'] as Map)
         : const <String, dynamic>{};
-    final rawItems = json['order_products'] ??
+    final rawItems =
+        json['order_products'] ??
         json['order_items'] ??
         json['orderItems'] ??
         json['items'] ??
@@ -122,7 +129,9 @@ class OrderModel {
       discountAmount: _readString(json['discount_amount'] ?? json['discount']),
       couponCode: _readString(json['coupon_code'] ?? json['coupon']),
       taxAmount: _readString(json['tax_amount'] ?? json['tax']),
-      shippingCharges: _readString(json['shipping_charges'] ?? json['shipping']),
+      shippingCharges: _readString(
+        json['shipping_charges'] ?? json['shipping'],
+      ),
       grandTotal: _readString(
         json['grand_total'] ??
             json['grandTotal'] ??
@@ -131,10 +140,13 @@ class OrderModel {
             json['net_amount'] ??
             json['total'],
       ),
-      paymentStatus:
-          _readString(json['payment_status'] ?? json['paymentStatus'] ?? json['payment']),
+      paymentStatus: _readString(
+        json['payment_status'] ?? json['paymentStatus'] ?? json['payment'],
+      ),
       status: _readString(json['status']),
-      orderStatus: _readString(json['order_status'] ?? json['orderStatus'] ?? json['status']),
+      orderStatus: _readString(
+        json['order_status'] ?? json['orderStatus'] ?? json['status'],
+      ),
       createdAt: _readString(json['created_at'] ?? json['createdAt']),
       deliveredAt: _readString(
         json['delivered_at'] ??
@@ -190,8 +202,7 @@ class OrderModel {
             invoiceMap['url'],
       ),
       isReturnable: _tryParseBool(
-        json['is_returnable'] ??
-            json['isReturnable'],
+        json['is_returnable'] ?? json['isReturnable'],
       ),
       rewardAvailable: _tryParseBool(
         rewardMap['reward_available'] ??
@@ -207,9 +218,11 @@ class OrderModel {
       ),
       items: rawItems is List
           ? rawItems
-              .whereType<Map>()
-              .map((e) => OrderItemModel.fromJson(Map<String, dynamic>.from(e)))
-              .toList()
+                .whereType<Map>()
+                .map(
+                  (e) => OrderItemModel.fromJson(Map<String, dynamic>.from(e)),
+                )
+                .toList()
           : null,
     );
   }
@@ -262,26 +275,37 @@ class OrderItemModel {
   }
 
   factory OrderItemModel.fromJson(Map<String, dynamic> json) {
-    final rawProduct = json['product'] ??
+    final rawProduct =
+        json['product'] ??
         json['warehouse_product'] ??
         json['warehouseProduct'] ??
         json['product_details'] ??
         json['productDetails'];
-    final productMap = rawProduct is Map ? Map<String, dynamic>.from(rawProduct) : null;
+    final productMap = rawProduct is Map
+        ? Map<String, dynamic>.from(rawProduct)
+        : null;
 
     return OrderItemModel(
       id: _tryParseInt(json['id']),
       productId: _tryParseInt(json['product_id'] ?? json['productId']),
-      productName: _readString(json['product_name'] ?? json['name'] ?? json['title']),
-      quantity: _tryParseInt(json['qty'] ?? json['quantity'] ?? json['order_qty']),
-      price: _readString(json['price'] ?? json['unit_price'] ?? json['final_price']),
+      productName: _readString(
+        json['product_name'] ?? json['name'] ?? json['title'],
+      ),
+      quantity: _tryParseInt(
+        json['qty'] ?? json['quantity'] ?? json['order_qty'],
+      ),
+      price: _readString(
+        json['price'] ?? json['unit_price'] ?? json['final_price'],
+      ),
       rewardAvailable: _tryParseBool(
         json['reward_available'] ?? json['rewardAvailable'],
       ),
       rewardClaimed: _tryParseBool(
         json['reward_claimed'] ?? json['rewardClaimed'],
       ),
-      product: productMap != null ? OrderProductModel.fromJson(productMap) : null,
+      product: productMap != null
+          ? OrderProductModel.fromJson(productMap)
+          : null,
     );
   }
 }
@@ -317,9 +341,15 @@ class OrderProductModel {
   factory OrderProductModel.fromJson(Map<String, dynamic> json) {
     return OrderProductModel(
       id: _tryParseInt(json['id']),
-      productName: _readString(json['product_name'] ?? json['name'] ?? json['title']),
-      mainProductImage: _readString(json['main_product_image'] ?? json['image'] ?? json['product_image']),
-      finalPrice: _readString(json['final_price'] ?? json['selling_price'] ?? json['price']),
+      productName: _readString(
+        json['product_name'] ?? json['name'] ?? json['title'],
+      ),
+      mainProductImage: _readString(
+        json['main_product_image'] ?? json['image'] ?? json['product_image'],
+      ),
+      finalPrice: _readString(
+        json['final_price'] ?? json['selling_price'] ?? json['price'],
+      ),
     );
   }
 }

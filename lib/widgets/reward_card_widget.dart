@@ -22,7 +22,8 @@ class RewardCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = _colorFromHex(reward.accentHex);
-    final baseTint = Color.lerp(AppColors.primary, accent, 0.18) ?? AppColors.primary;
+    final baseTint =
+        Color.lerp(AppColors.primary, accent, 0.18) ?? AppColors.primary;
 
     return Material(
       color: Colors.transparent,
@@ -33,9 +34,7 @@ class RewardCardWidget extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
             color: baseTint.withOpacity(0.08),
-            border: Border.all(
-              color: baseTint.withOpacity(0.16),
-            ),
+            border: Border.all(color: baseTint.withOpacity(0.16)),
             boxShadow: <BoxShadow>[
               BoxShadow(
                 color: baseTint.withOpacity(0.06),
@@ -80,7 +79,9 @@ class RewardCardWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  reward.scratched ? reward.description : 'Scratch to reveal reward',
+                  reward.scratched
+                      ? reward.description
+                      : 'Scratch to reveal reward',
                   style: TextStyle(
                     color: Colors.black87.withOpacity(0.72),
                     fontSize: isCompact ? 13 : 14,
@@ -89,7 +90,10 @@ class RewardCardWidget extends StatelessWidget {
                 ),
                 SizedBox(height: isCompact ? 14 : 18),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: baseTint.withOpacity(0.08),
                     borderRadius: BorderRadius.circular(14),
@@ -105,7 +109,9 @@ class RewardCardWidget extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          reward.scratched ? 'CODE: ${reward.code}' : 'Scratch to reveal coupon code',
+                          reward.scratched
+                              ? 'CODE: ${reward.code}'
+                              : 'Scratch to reveal coupon code',
                           style: const TextStyle(
                             color: Color(0xFF202124),
                             fontWeight: FontWeight.w700,
@@ -118,7 +124,10 @@ class RewardCardWidget extends StatelessWidget {
                           onTap: onCopyCode,
                           borderRadius: BorderRadius.circular(10),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.primary.withOpacity(0.08),
                               borderRadius: BorderRadius.circular(10),

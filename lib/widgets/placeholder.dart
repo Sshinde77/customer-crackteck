@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../constants/app_colors.dart';
 
 class ComingSoonScreen extends StatefulWidget {
   final int roleId;
@@ -24,11 +25,15 @@ class _ComingSoonScreenState extends State<ComingSoonScreen> {
 
       // ✅ AppBar with back button and NO title
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E7C10),
+        backgroundColor: AppColors.primary,
         elevation: 0,
         automaticallyImplyLeading: false,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white,
+            size: 20,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -37,15 +42,9 @@ class _ComingSoonScreenState extends State<ComingSoonScreen> {
       body: const Center(
         child: Text(
           "Coming Soon",
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-          ),
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
         ),
       ),
-
-
-
     );
   }
 }

@@ -1,20 +1,19 @@
-
-import 'package:customer_cracktreck/screens/address_screen.dart';
-import 'package:customer_cracktreck/screens/company_screen.dart';
-import 'package:customer_cracktreck/screens/documents_screen.dart';
-import 'package:customer_cracktreck/screens/feedback_screen.dart';
-import 'package:customer_cracktreck/screens/forgot_password_flow.dart';
-import 'package:customer_cracktreck/screens/my_product_orders_screen.dart';
-import 'package:customer_cracktreck/screens/my_service_request_screen.dart';
-import 'package:customer_cracktreck/screens/notification.dart';
-import 'package:customer_cracktreck/screens/personal_detail_screen.dart';
-import 'package:customer_cracktreck/screens/quick_service_details.dart';
-import 'package:customer_cracktreck/screens/quotation_screen.dart';
-import 'package:customer_cracktreck/screens/service_enquiry.dart';
-import 'package:customer_cracktreck/screens/service_request_details_screen.dart';
-import 'package:customer_cracktreck/screens/splash_screen.dart';
-import 'package:customer_cracktreck/screens/work_progress_tracker_screen.dart';
-import 'package:customer_cracktreck/signup_screen.dart';
+import 'package:srb_computers_customer/screens/address_screen.dart';
+import 'package:srb_computers_customer/screens/company_screen.dart';
+import 'package:srb_computers_customer/screens/documents_screen.dart';
+import 'package:srb_computers_customer/screens/feedback_screen.dart';
+import 'package:srb_computers_customer/screens/forgot_password_flow.dart';
+import 'package:srb_computers_customer/screens/my_product_orders_screen.dart';
+import 'package:srb_computers_customer/screens/my_service_request_screen.dart';
+import 'package:srb_computers_customer/screens/notification.dart';
+import 'package:srb_computers_customer/screens/personal_detail_screen.dart';
+import 'package:srb_computers_customer/screens/quick_service_details.dart';
+import 'package:srb_computers_customer/screens/quotation_screen.dart';
+import 'package:srb_computers_customer/screens/service_enquiry.dart';
+import 'package:srb_computers_customer/screens/service_request_details_screen.dart';
+import 'package:srb_computers_customer/screens/splash_screen.dart';
+import 'package:srb_computers_customer/screens/work_progress_tracker_screen.dart';
+import 'package:srb_computers_customer/signup_screen.dart';
 import 'package:flutter/material.dart';
 
 import '../constants/app_strings.dart';
@@ -24,7 +23,6 @@ import '../otp_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/personal_info_screen.dart';
 import 'app_routes.dart';
-
 
 // Centralized route generator for the application
 class RouteGenerator {
@@ -40,7 +38,7 @@ class RouteGenerator {
 
       case AppRoutes.login:
         return MaterialPageRoute(
-          builder: (_) => const LoginScreen(roleId: AppStrings.roleId,),
+          builder: (_) => const LoginScreen(roleId: AppStrings.roleId),
           settings: settings,
         );
 
@@ -76,7 +74,7 @@ class RouteGenerator {
           return _errorRoute('OTP arguments missing');
         }
         return MaterialPageRoute(
-          builder: (_) => OtpVerificationScreen(args: args,),
+          builder: (_) => OtpVerificationScreen(args: args),
           settings: settings,
         );
 
@@ -181,12 +179,10 @@ class RouteGenerator {
       case AppRoutes.serviceRequestDetails:
         final args = settings.arguments as Map<String, dynamic>?;
         return MaterialPageRoute(
-          builder: (_) => ServiceRequestDetailsScreen(
-            requestData: args ?? const {},
-          ),
+          builder: (_) =>
+              ServiceRequestDetailsScreen(requestData: args ?? const {}),
           settings: settings,
         );
-
 
       default:
         return _errorRoute(settings.name);
@@ -205,14 +201,12 @@ class RouteGenerator {
 
 class LoginArguments {
   final int roleId;
-  LoginArguments({ this.roleId =AppStrings.roleId});
+  LoginArguments({this.roleId = AppStrings.roleId});
 }
+
 class OtpArguments {
   final int roleId;
   final String phoneNumber;
 
-  OtpArguments({
-    required this.roleId,
-    required this.phoneNumber,
-  });
+  OtpArguments({required this.roleId, required this.phoneNumber});
 }

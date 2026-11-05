@@ -18,10 +18,7 @@ class AppLoadingScreen extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: <Color>[
-              Color(0xFFF1F8F3),
-              Color(0xFFFFFFFF),
-            ],
+            colors: <Color>[AppColors.primarySurface, AppColors.white],
           ),
         ),
         child: Center(
@@ -32,7 +29,7 @@ class AppLoadingScreen extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: const Color(0xFFE3EEE6)),
+              border: Border.all(color: AppColors.primary.withValues(alpha: 0.10)),
               boxShadow: const <BoxShadow>[
                 BoxShadow(
                   color: Color(0x14000000),
@@ -49,7 +46,7 @@ class AppLoadingScreen extends StatelessWidget {
                   height: 88,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEAF6EE),
+                    color: AppColors.primarySurface,
                     borderRadius: BorderRadius.circular(24),
                   ),
                   child: Image.asset(
@@ -59,7 +56,7 @@ class AppLoadingScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
                 const Text(
-                  'Crackteck',
+                  'SRB Computers',
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
@@ -83,7 +80,7 @@ class AppLoadingScreen extends StatelessWidget {
                   child: const LinearProgressIndicator(
                     minHeight: 6,
                     color: AppColors.primary,
-                    backgroundColor: Color(0xFFD7ECDD),
+                    backgroundColor: AppColors.primarySurface,
                   ),
                 ),
               ],

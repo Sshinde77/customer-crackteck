@@ -53,10 +53,9 @@ class _AddressScreenState extends State<AddressScreen> {
       final roleId = await SecureStorageService.getRoleId();
 
       if (userId != null && roleId != null) {
-        final ApiResponse<List<AddressModel>> response = await ApiService.instance.getAddresses(
-          userId: userId,
-          roleId: roleId,
-        );
+        final ApiResponse<List<AddressModel>> response = await ApiService
+            .instance
+            .getAddresses(userId: userId, roleId: roleId);
 
         if (response.success && response.data != null) {
           setState(() {
@@ -65,7 +64,9 @@ class _AddressScreenState extends State<AddressScreen> {
         } else {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(response.message ?? 'Failed to load addresses')),
+              SnackBar(
+                content: Text(response.message ?? 'Failed to load addresses'),
+              ),
             );
           }
         }
@@ -94,14 +95,17 @@ class _AddressScreenState extends State<AddressScreen> {
         final response = await ApiService.instance.storeAddress(
           userId: userId,
           roleId: roleId,
-          branchName: _branchNameController.text.trim().isEmpty ? "Home" : _branchNameController.text.trim(),
+          branchName: _branchNameController.text.trim().isEmpty
+              ? "Home"
+              : _branchNameController.text.trim(),
           address1: _address1Controller.text.trim(),
           address2: _address2Controller.text.trim(),
           city: _selectedCity ?? "",
           state: _selectedState ?? "",
           country: _selectedCountry ?? "",
           pincode: _pincodeController.text.trim(),
-          isPrimary: _addresses.isEmpty, // Make primary if it's the first address
+          isPrimary:
+              _addresses.isEmpty, // Make primary if it's the first address
         );
 
         if (mounted) {
@@ -124,7 +128,7 @@ class _AddressScreenState extends State<AddressScreen> {
 
   Future<void> _updateAddress() async {
     if (_editingIndex == null) return;
-    
+
     final addressId = _addresses[_editingIndex!].id;
     if (addressId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -216,7 +220,10 @@ class _AddressScreenState extends State<AddressScreen> {
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text('My Addresses', style: TextStyle(color: Colors.white)),
+        title: const Text(
+          'My Addresses',
+          style: TextStyle(color: Colors.white),
+        ),
       ),
       body: _isLoading
           ? const AppLoadingScreen(message: 'Loading your saved addresses.')
@@ -243,10 +250,16 @@ class _AddressScreenState extends State<AddressScreen> {
                             }
                           });
                         },
-                        icon: Icon(_isAdding ? Icons.close : Icons.add, color: AppColors.primary),
+                        icon: Icon(
+                          _isAdding ? Icons.close : Icons.add,
+                          color: AppColors.primary,
+                        ),
                         label: Text(
                           _isAdding ? "Cancel" : "Add Address",
-                          style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
@@ -255,7 +268,9 @@ class _AddressScreenState extends State<AddressScreen> {
 
                     const SizedBox(height: 16),
 
-                    if (_addresses.isEmpty && !_isAdding && _editingIndex == null)
+                    if (_addresses.isEmpty &&
+                        !_isAdding &&
+                        _editingIndex == null)
                       const Center(
                         child: Padding(
                           padding: EdgeInsets.only(top: 50),
@@ -268,7 +283,8 @@ class _AddressScreenState extends State<AddressScreen> {
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: _addresses.length,
-                      separatorBuilder: (context, index) => const SizedBox(height: 16),
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(height: 16),
                       itemBuilder: (context, index) {
                         return _buildAddressCard(index);
                       },
@@ -303,12 +319,22 @@ class _AddressScreenState extends State<AddressScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                address.isDefault ? "Primary Address" : (address.branchName ?? "Address ${index + 1}"),
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black87),
+                address.isDefault
+                    ? "Primary Address"
+                    : (address.branchName ?? "Address ${index + 1}"),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
               ),
               if (!address.isDefault)
                 IconButton(
-                  icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: Colors.red,
+                    size: 20,
+                  ),
                   onPressed: () {
                     // TODO: Integrate delete API
                   },
@@ -316,16 +342,28 @@ class _AddressScreenState extends State<AddressScreen> {
             ],
           ),
           const Divider(height: 20),
-          
-          _buildStaticRow(Icons.location_on_outlined, "Address Line 1", address.addressLine1),
-          _buildStaticRow(Icons.location_city_outlined, "Address Line 2", address.addressLine2),
+
+          _buildStaticRow(
+            Icons.location_on_outlined,
+            "Address Line 1",
+            address.addressLine1,
+          ),
+          _buildStaticRow(
+            Icons.location_city_outlined,
+            "Address Line 2",
+            address.addressLine2,
+          ),
           _buildStaticRow(Icons.map_outlined, "City", address.city),
           _buildStaticRow(Icons.landscape_outlined, "State", address.state),
-          _buildStaticRow(Icons.public_outlined, "Country", _normalizeCountry(address.country) ?? address.country),
+          _buildStaticRow(
+            Icons.public_outlined,
+            "Country",
+            _normalizeCountry(address.country) ?? address.country,
+          ),
           _buildStaticRow(Icons.pin_outlined, "Pincode", address.pincode),
 
           const SizedBox(height: 10),
-          
+
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
@@ -334,7 +372,9 @@ class _AddressScreenState extends State<AddressScreen> {
                 backgroundColor: Colors.grey.shade100,
                 foregroundColor: AppColors.primary,
                 elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 padding: const EdgeInsets.symmetric(vertical: 12),
               ),
               icon: const Icon(Icons.edit_location_alt_outlined),
@@ -361,27 +401,49 @@ class _AddressScreenState extends State<AddressScreen> {
         children: [
           Text(
             _editingIndex != null ? "Edit Address" : "Add New Address",
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primary),
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.primary,
+            ),
           ),
           const SizedBox(height: 20),
           _buildInput("Branch Name (e.g. Home, Office)", _branchNameController),
           _buildInput("Address Line 1", _address1Controller),
           _buildInput("Address Line 2", _address2Controller),
-          
-          const Text("Select Location", style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Colors.black54)),
+
+          const Text(
+            "Select Location",
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: Colors.black54,
+            ),
+          ),
           IndiaCountryStateCityPicker(
-            key: ValueKey<String>('location_${_editingIndex ?? 'new'}_${_selectedCountry ?? ''}_${_selectedState ?? ''}_${_selectedCity ?? ''}'),
+            key: ValueKey<String>(
+              'location_${_editingIndex ?? 'new'}_${_selectedCountry ?? ''}_${_selectedState ?? ''}_${_selectedCity ?? ''}',
+            ),
             initialCountry: _selectedCountry ?? 'India',
             initialState: _selectedState,
             initialCity: _selectedCity,
-            onCountryChanged: (value) => setState(() => _selectedCountry = _normalizeCountry(value)),
-            onStateChanged: (value) => setState(() => _selectedState = value.trim().isEmpty ? null : value),
-            onCityChanged: (value) => setState(() => _selectedCity = value.trim().isEmpty ? null : value),
+            onCountryChanged: (value) =>
+                setState(() => _selectedCountry = _normalizeCountry(value)),
+            onStateChanged: (value) => setState(
+              () => _selectedState = value.trim().isEmpty ? null : value,
+            ),
+            onCityChanged: (value) => setState(
+              () => _selectedCity = value.trim().isEmpty ? null : value,
+            ),
           ),
-          
+
           const SizedBox(height: 15),
-          _buildInput("Pincode", _pincodeController, keyboardType: TextInputType.number),
-          
+          _buildInput(
+            "Pincode",
+            _pincodeController,
+            keyboardType: TextInputType.number,
+          ),
+
           const SizedBox(height: 10),
           Row(
             children: [
@@ -397,7 +459,9 @@ class _AddressScreenState extends State<AddressScreen> {
                         });
                       },
                       style: OutlinedButton.styleFrom(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                       child: const Text("Cancel"),
                     ),
@@ -405,20 +469,34 @@ class _AddressScreenState extends State<AddressScreen> {
                 ),
               Expanded(
                 child: ElevatedButton(
-                  onPressed: _isSaving ? null : () {
-                    if (_editingIndex != null) {
-                      _updateAddress();
-                    } else {
-                      _addNewAddress();
-                    }
-                  },
+                  onPressed: _isSaving
+                      ? null
+                      : () {
+                          if (_editingIndex != null) {
+                            _updateAddress();
+                          } else {
+                            _addNewAddress();
+                          }
+                        },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
-                  child: _isSaving 
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                    : Text(_editingIndex != null ? "Update" : "Add Now", style: const TextStyle(color: Colors.white)),
+                  child: _isSaving
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : Text(
+                          _editingIndex != null ? "Update" : "Add Now",
+                          style: const TextStyle(color: Colors.white),
+                        ),
                 ),
               ),
             ],
@@ -429,7 +507,7 @@ class _AddressScreenState extends State<AddressScreen> {
   }
 
   Widget _buildStaticRow(IconData icon, String label, String value) {
-     return Padding(
+    return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
@@ -439,8 +517,17 @@ class _AddressScreenState extends State<AddressScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
-                Text(value.isNotEmpty ? value : "N/A", style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                Text(
+                  label,
+                  style: const TextStyle(fontSize: 11, color: Colors.grey),
+                ),
+                Text(
+                  value.isNotEmpty ? value : "N/A",
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ],
             ),
           ),
@@ -449,7 +536,11 @@ class _AddressScreenState extends State<AddressScreen> {
     );
   }
 
-  Widget _buildInput(String label, TextEditingController controller, {TextInputType? keyboardType}) {
+  Widget _buildInput(
+    String label,
+    TextEditingController controller, {
+    TextInputType? keyboardType,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 15),
       child: TextField(

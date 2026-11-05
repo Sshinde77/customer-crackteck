@@ -1,7 +1,7 @@
-import 'package:customer_cracktreck/constants/app_colors.dart';
-import 'package:customer_cracktreck/constants/app_strings.dart';
-import 'package:customer_cracktreck/routes/app_routes.dart';
-import 'package:customer_cracktreck/services/auth_service.dart';
+import 'package:srb_computers_customer/constants/app_colors.dart';
+import 'package:srb_computers_customer/constants/app_strings.dart';
+import 'package:srb_computers_customer/routes/app_routes.dart';
+import 'package:srb_computers_customer/services/auth_service.dart';
 import 'package:flutter/material.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -44,9 +44,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       if (!mounted) return;
 
       if (response.success) {
-        _showSnack(
-          response.message ?? 'Verification code sent successfully',
-        );
+        _showSnack(response.message ?? 'Verification code sent successfully');
         Navigator.pushNamed(
           context,
           AppRoutes.forgotPasswordOtp,
@@ -165,7 +163,9 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
       if (!mounted) return;
 
       if (response.success) {
-        _showSnack(response.message ?? 'Verification code verified successfully');
+        _showSnack(
+          response.message ?? 'Verification code verified successfully',
+        );
         Navigator.pushNamed(
           context,
           AppRoutes.resetPassword,
@@ -285,7 +285,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(response.message ?? 'Password reset successfully'),
-            backgroundColor: Colors.green,
+            backgroundColor: AppColors.primary,
           ),
         );
 
@@ -394,10 +394,7 @@ class ForgotPasswordOtpArguments {
 }
 
 class ResetPasswordArguments {
-  const ResetPasswordArguments({
-    required this.email,
-    required this.roleId,
-  });
+  const ResetPasswordArguments({required this.email, required this.roleId});
 
   final String email;
   final int roleId;
@@ -441,10 +438,7 @@ class _FlowScaffold extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 subtitle,
-                style: const TextStyle(
-                  color: Color(0xFF667085),
-                  fontSize: 15,
-                ),
+                style: const TextStyle(color: Color(0xFF667085), fontSize: 15),
               ),
               const SizedBox(height: 28),
               Container(

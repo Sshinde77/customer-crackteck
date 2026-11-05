@@ -28,11 +28,14 @@ class IndiaCountryStateCityPicker extends StatefulWidget {
   });
 
   @override
-  State<IndiaCountryStateCityPicker> createState() => _IndiaCountryStateCityPickerState();
+  State<IndiaCountryStateCityPicker> createState() =>
+      _IndiaCountryStateCityPickerState();
 }
 
-class _IndiaCountryStateCityPickerState extends State<IndiaCountryStateCityPicker> {
-  static const String _dataAssetPath = 'packages/country_state_city_picker/lib/assets/country.json';
+class _IndiaCountryStateCityPickerState
+    extends State<IndiaCountryStateCityPicker> {
+  static const String _dataAssetPath =
+      'packages/country_state_city_picker/lib/assets/country.json';
 
   bool _loading = true;
   List<_Country> _countries = const [];
@@ -106,25 +109,39 @@ class _IndiaCountryStateCityPickerState extends State<IndiaCountryStateCityPicke
 
   void _applyInitialSelection() {
     final String desiredCountry = (widget.initialCountry ?? 'India').trim();
-    final String? resolvedCountry = _countries.any((c) => c.name == desiredCountry)
+    final String? resolvedCountry =
+        _countries.any((c) => c.name == desiredCountry)
         ? desiredCountry
-        : (_countries.any((c) => c.name == 'India') ? 'India' : (_countries.isNotEmpty ? _countries.first.name : null));
+        : (_countries.any((c) => c.name == 'India')
+              ? 'India'
+              : (_countries.isNotEmpty ? _countries.first.name : null));
 
     final List<String> possibleStates = resolvedCountry == null
         ? const []
-        : _countries.firstWhere((c) => c.name == resolvedCountry).states.map((s) => s.name).toList();
+        : _countries
+              .firstWhere((c) => c.name == resolvedCountry)
+              .states
+              .map((s) => s.name)
+              .toList();
     final String? desiredState = widget.initialState?.trim();
-    final String? resolvedState = (desiredState != null && possibleStates.contains(desiredState)) ? desiredState : null;
+    final String? resolvedState =
+        (desiredState != null && possibleStates.contains(desiredState))
+        ? desiredState
+        : null;
 
-    final List<String> possibleCities = (resolvedCountry != null && resolvedState != null)
+    final List<String> possibleCities =
+        (resolvedCountry != null && resolvedState != null)
         ? _countries
-            .firstWhere((c) => c.name == resolvedCountry)
-            .states
-            .firstWhere((s) => s.name == resolvedState)
-            .cities
+              .firstWhere((c) => c.name == resolvedCountry)
+              .states
+              .firstWhere((s) => s.name == resolvedState)
+              .cities
         : const [];
     final String? desiredCity = widget.initialCity?.trim();
-    final String? resolvedCity = (desiredCity != null && possibleCities.contains(desiredCity)) ? desiredCity : null;
+    final String? resolvedCity =
+        (desiredCity != null && possibleCities.contains(desiredCity))
+        ? desiredCity
+        : null;
 
     if (!mounted) return;
     setState(() {
@@ -255,7 +272,11 @@ class _Country {
     final name = (map['name'] ?? '').toString();
     final dynamic rawStates = map['state'];
     final List<_State> states = rawStates is List
-        ? rawStates.whereType<Map<String, dynamic>>().map(_State.fromMap).where((s) => s.name.trim().isNotEmpty).toList()
+        ? rawStates
+              .whereType<Map<String, dynamic>>()
+              .map(_State.fromMap)
+              .where((s) => s.name.trim().isNotEmpty)
+              .toList()
         : const [];
     return _Country(name: name, states: states);
   }
@@ -271,9 +292,13 @@ class _State {
     final name = (map['name'] ?? '').toString();
     final dynamic rawCities = map['city'];
     final List<String> cities = rawCities is List
-        ? rawCities.map((c) => (c is Map<String, dynamic> ? c['name'] : c).toString()).where((s) => s.trim().isNotEmpty).toList()
+        ? rawCities
+              .map(
+                (c) => (c is Map<String, dynamic> ? c['name'] : c).toString(),
+              )
+              .where((s) => s.trim().isNotEmpty)
+              .toList()
         : const [];
     return _State(name: name, cities: cities);
   }
 }
-

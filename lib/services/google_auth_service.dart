@@ -43,5 +43,4 @@ class GoogleAuthService {
       return null;
     }
   }
-
 }

@@ -24,12 +24,14 @@ import '../models/order_model.dart';
 import '../models/notification_item.dart';
 import '../models/reward_coupon_model.dart';
 import '../models/service_request_list_model.dart';
+import 'api_logging_client.dart';
 
 /// API Service for handling HTTP requests
 class ApiService {
   ApiService._(); // Private constructor for singleton
 
   static final ApiService instance = ApiService._();
+  static final http.Client _httpClient = ApiLoggingClient(http.Client());
 
   // ---------------------------
   // Helper: safe JSON decode
@@ -247,7 +249,7 @@ class ApiService {
         'ðŸ”µ Request Body: {"role_id": $roleId, "phone_number": "$phoneNumber"}',
       );
 
-      final response = await http
+      final response = await _httpClient
           .post(
             Uri.parse(ApiConstants.login),
             headers: _headers,
@@ -305,7 +307,10 @@ class ApiService {
       debugPrint('ðŸ”´ ClientException: $e');
       return ApiResponse(
         success: false,
-        message: 'Request failed: ${e.message}',
+        message: e.message.toLowerCase().contains('connection reset') ||
+                e.message.toLowerCase().contains('connection closed')
+            ? 'The server is temporarily unavailable. Please try again shortly.'
+            : 'Unable to connect to the server. Please check your network and try again.',
       );
     } on TimeoutException catch (e) {
       debugPrint('ðŸ”´ Timeout: $e');
@@ -331,7 +336,7 @@ class ApiService {
         'ðŸ”µ Request Body: {"role_id": $roleId, "phone_number": "$phoneNumber", "otp": "$otp"}',
       );
 
-      final response = await http
+      final response = await _httpClient
           .post(
             Uri.parse(ApiConstants.verifyOtp),
             headers: _headers,
@@ -432,7 +437,7 @@ class ApiService {
         },
       );
 
-      final response = await http
+      final response = await _httpClient
           .post(
             uri,
             headers: headers,
@@ -500,7 +505,7 @@ class ApiService {
       request.headers.addAll({'Accept': 'application/json'});
       request.fields.addAll(fields);
 
-      final streamedResponse = await request.send().timeout(
+      final streamedResponse = await _httpClient.send(request).timeout(
         ApiConstants.requestTimeout,
       );
       final response = await http.Response.fromStream(streamedResponse);
@@ -670,7 +675,8 @@ class ApiService {
 
       return ApiResponse(
         success: false,
-        message: jsonResponse['message'] ??
+        message:
+            jsonResponse['message'] ??
             (isHtml ? 'Server returned HTML' : 'Device token update failed'),
         errors: jsonResponse['errors'],
       );
@@ -875,10 +881,7 @@ class ApiService {
   }) async {
     try {
       final url = Uri.parse('${ApiConstants.checkoutOrders}/$orderId/razorpay');
-      final body = <String, dynamic>{
-        'user_id': userId,
-        'role_id': roleId,
-      };
+      final body = <String, dynamic>{'user_id': userId, 'role_id': roleId};
 
       debugPrint('API Request: POST $url');
 
@@ -893,7 +896,8 @@ class ApiService {
             : jsonResponse;
         return ApiResponse<Map<String, dynamic>>(
           success: jsonResponse['success'] ?? true,
-          message: jsonResponse['message'] ?? 'Razorpay order created successfully',
+          message:
+              jsonResponse['message'] ?? 'Razorpay order created successfully',
           data: data,
           errors: jsonResponse['errors'],
         );
@@ -903,7 +907,9 @@ class ApiService {
         success: false,
         message:
             jsonResponse['message'] ??
-            (isHtml ? 'Server returned HTML' : 'Failed to create Razorpay order'),
+            (isHtml
+                ? 'Server returned HTML'
+                : 'Failed to create Razorpay order'),
         errors: jsonResponse['errors'],
       );
     } on SocketException {
@@ -995,7 +1001,7 @@ class ApiService {
   }) async {
     try {
       final url = Uri.parse(ApiConstants.razorpayWebhook);
-      final response = await http
+      final response = await _httpClient
           .post(
             url,
             headers: <String, String>{
@@ -1055,10 +1061,7 @@ class ApiService {
   }) async {
     try {
       final url = Uri.parse('${ApiConstants.payments}/$paymentDbId/refund');
-      final body = <String, dynamic>{
-        'user_id': userId,
-        'role_id': roleId,
-      };
+      final body = <String, dynamic>{'user_id': userId, 'role_id': roleId};
 
       debugPrint('API Request: POST $url');
 
@@ -1933,7 +1936,10 @@ class ApiService {
       return message;
     }
 
-    return _extractFirstErrorMessage(jsonResponse['errors'], fallback: fallback);
+    return _extractFirstErrorMessage(
+      jsonResponse['errors'],
+      fallback: fallback,
+    );
   }
 
   // ========================================
@@ -2467,10 +2473,10 @@ class ApiService {
             payload['order_invoice'];
         final Map<String, dynamic>? invoice =
             invoiceNode is Map<String, dynamic>
-                ? Map<String, dynamic>.from(invoiceNode)
-                : invoiceNode is Map
-                ? Map<String, dynamic>.from(invoiceNode)
-                : null;
+            ? Map<String, dynamic>.from(invoiceNode)
+            : invoiceNode is Map
+            ? Map<String, dynamic>.from(invoiceNode)
+            : null;
 
         void assignDetailIfMissing(String key, List<dynamic> candidates) {
           final existing = detail![key];
@@ -2552,7 +2558,8 @@ class ApiService {
 
         return ApiResponse<OrderModel>(
           success: jsonResponse['success'] ?? true,
-          message: jsonResponse['message'] ?? 'Order details fetched successfully',
+          message:
+              jsonResponse['message'] ?? 'Order details fetched successfully',
           data: OrderModel.fromJson(detail),
           errors: jsonResponse['errors'],
         );
@@ -2905,7 +2912,9 @@ class ApiService {
     }
   }
 
-  Future<ApiResponse<List<DeviceTypeOption>>> getDeviceTypes({int? roleId}) async {
+  Future<ApiResponse<List<DeviceTypeOption>>> getDeviceTypes({
+    int? roleId,
+  }) async {
     try {
       final query = <String, String>{};
       if (roleId != null && roleId > 0) {
@@ -2929,7 +2938,8 @@ class ApiService {
           (response.statusCode == 200 || response.statusCode == 201)) {
         return ApiResponse<List<DeviceTypeOption>>(
           success: true,
-          message: jsonResponse['message'] ?? 'Device types fetched successfully',
+          message:
+              jsonResponse['message'] ?? 'Device types fetched successfully',
           data: _extractDeviceTypes(jsonResponse),
         );
       }
@@ -2957,11 +2967,8 @@ class ApiService {
     required int userId,
   }) async {
     try {
-      final url =
-          Uri.parse(
-            '${ApiConstants.service_detail}/$serviceId',
-
-          ).replace(
+      final url = Uri.parse('${ApiConstants.service_detail}/$serviceId')
+          .replace(
             queryParameters: {
               'role_id': roleId.toString(),
               'user_id': userId.toString(),
@@ -3015,7 +3022,9 @@ class ApiService {
         success: false,
         message:
             jsonResponse['message'] ??
-            (isHtml ? 'Server returned HTML' : 'Failed to fetch service details'),
+            (isHtml
+                ? 'Server returned HTML'
+                : 'Failed to fetch service details'),
         errors: jsonResponse['errors'],
       );
     } on SocketException {
@@ -3028,7 +3037,9 @@ class ApiService {
     }
   }
 
-  List<DeviceTypeOption> _extractDeviceTypes(Map<String, dynamic> jsonResponse) {
+  List<DeviceTypeOption> _extractDeviceTypes(
+    Map<String, dynamic> jsonResponse,
+  ) {
     final List<dynamic> candidates;
     final dynamic data = jsonResponse['data'];
 
@@ -3516,7 +3527,7 @@ class ApiService {
         );
       }
 
-      final streamedResponse = await request.send().timeout(
+      final streamedResponse = await _httpClient.send(request).timeout(
         const Duration(seconds: 60),
       );
       final response = await http.Response.fromStream(streamedResponse);
@@ -3601,7 +3612,7 @@ class ApiService {
         );
       }
 
-      final streamedResponse = await request.send().timeout(
+      final streamedResponse = await _httpClient.send(request).timeout(
         const Duration(seconds: 60),
       );
       final response = await http.Response.fromStream(streamedResponse);
@@ -3610,7 +3621,10 @@ class ApiService {
       if (response.statusCode == 200 || response.statusCode == 201) {
         return ApiResponse(
           success: true,
-          message: _messageFromJsonResponse(jsonResponse, fallback: 'PAN saved'),
+          message: _messageFromJsonResponse(
+            jsonResponse,
+            fallback: 'PAN saved',
+          ),
           errors: jsonResponse['errors'],
         );
       }
@@ -3908,8 +3922,10 @@ class ApiService {
       final trimmedMacAddress = (macAddress?.trim() ?? '').isNotEmpty
           ? macAddress!.trim()
           : products
-              .map((product) => (product['mac_address'] ?? '').toString().trim())
-              .firstWhere((value) => value.isNotEmpty, orElse: () => '');
+                .map(
+                  (product) => (product['mac_address'] ?? '').toString().trim(),
+                )
+                .firstWhere((value) => value.isNotEmpty, orElse: () => '');
       if (trimmedMacAddress.isNotEmpty) {
         request.fields['mac_address'] = trimmedMacAddress;
       }
@@ -3966,7 +3982,7 @@ class ApiService {
         'Quick Service files: ${request.files.map((f) => '${f.field}:${f.filename}').toList()}',
       );
 
-      final streamedResponse = await request.send().timeout(
+      final streamedResponse = await _httpClient.send(request).timeout(
         const Duration(seconds: 60),
       );
       final response = await http.Response.fromStream(streamedResponse);
@@ -4236,7 +4252,6 @@ class ApiService {
       debugPrint('Unexpected Error in getAllFeedback: $e');
       return ApiResponse(success: false, message: 'Unexpected error: $e');
     }
-
   }
 
   Future<ApiResponse<List<NotificationItem>>> getNotifications({
@@ -4280,17 +4295,16 @@ class ApiService {
           notificationsNode = dataRoot;
         }
 
-        final List<NotificationItem> notifications =
-            notificationsNode is List
-                ? notificationsNode
-                    .whereType<Map>()
-                    .map(
-                      (item) => NotificationItem.fromJson(
-                        Map<String, dynamic>.from(item),
-                      ),
-                    )
-                    .toList()
-                : <NotificationItem>[];
+        final List<NotificationItem> notifications = notificationsNode is List
+            ? notificationsNode
+                  .whereType<Map>()
+                  .map(
+                    (item) => NotificationItem.fromJson(
+                      Map<String, dynamic>.from(item),
+                    ),
+                  )
+                  .toList()
+            : <NotificationItem>[];
 
         return ApiResponse<List<NotificationItem>>(
           success: jsonResponse['success'] ?? true,
@@ -4350,7 +4364,8 @@ class ApiService {
         return ApiResponse<List<CustomerAmc>>(
           success: jsonResponse['success'] ?? true,
           message:
-              jsonResponse['message'] ?? 'Customer AMC list fetched successfully',
+              jsonResponse['message'] ??
+              'Customer AMC list fetched successfully',
           data: parsed.amcs,
           errors: jsonResponse['errors'],
         );
@@ -4360,7 +4375,9 @@ class ApiService {
         success: false,
         message:
             jsonResponse['message'] ??
-            (isHtml ? 'Server returned HTML' : 'Failed to fetch customer AMC list'),
+            (isHtml
+                ? 'Server returned HTML'
+                : 'Failed to fetch customer AMC list'),
         errors: jsonResponse['errors'],
       );
     } on SocketException {
@@ -4402,7 +4419,8 @@ class ApiService {
         if (parsed.amc == null) {
           return ApiResponse<CustomerAmc>(
             success: false,
-            message: jsonResponse['message'] ?? 'Customer AMC details not found',
+            message:
+                jsonResponse['message'] ?? 'Customer AMC details not found',
             errors: jsonResponse['errors'],
           );
         }
@@ -4421,7 +4439,9 @@ class ApiService {
         success: false,
         message:
             jsonResponse['message'] ??
-            (isHtml ? 'Server returned HTML' : 'Failed to fetch customer AMC details'),
+            (isHtml
+                ? 'Server returned HTML'
+                : 'Failed to fetch customer AMC details'),
         errors: jsonResponse['errors'],
       );
     } on SocketException {
@@ -4561,10 +4581,7 @@ class ApiService {
 
     if (rawContent is String && rawContent.trim().isNotEmpty) {
       return <Map<String, dynamic>>[
-        <String, dynamic>{
-          'type': 'paragraph',
-          'text': rawContent.trim(),
-        },
+        <String, dynamic>{'type': 'paragraph', 'text': rawContent.trim()},
       ];
     }
 
@@ -4578,7 +4595,7 @@ class ApiService {
       final url = Uri.parse(endpoint);
       debugPrint('API Request: GET $url');
 
-      final response = await http
+      final response = await _httpClient
           .get(url, headers: _headers)
           .timeout(ApiConstants.requestTimeout);
 
@@ -4620,7 +4637,8 @@ class ApiService {
 
       return ApiResponse<Map<String, dynamic>>(
         success: false,
-        message: jsonResponse['message']?.toString() ??
+        message:
+            jsonResponse['message']?.toString() ??
             'Failed to fetch Terms & Conditions',
         errors: jsonResponse['errors'],
       );
@@ -4653,8 +4671,8 @@ class ApiService {
     );
   }
 
-  Future<ApiResponse<Map<String, dynamic>>> getStaticOrderTermsAndConditions()
-      async {
+  Future<ApiResponse<Map<String, dynamic>>>
+  getStaticOrderTermsAndConditions() async {
     return _getStaticTermsContent(ApiConstants.staticTermsAndConditionorder);
   }
 
@@ -4666,8 +4684,8 @@ class ApiService {
     final endpoint = normalizedType == 'installation'
         ? ApiConstants.staticTermsAndConditioninstallation
         : normalizedType == 'repair' || normalizedType == 'repairing'
-            ? ApiConstants.staticTermsAndConditionrepair
-            : ApiConstants.staticTermsAndConditionquick;
+        ? ApiConstants.staticTermsAndConditionrepair
+        : ApiConstants.staticTermsAndConditionquick;
 
     return _getStaticTermsContent(endpoint);
   }
@@ -4887,7 +4905,7 @@ class ApiService {
           'Authorization': 'Bearer $accessToken',
       };
 
-      final response = await http
+      final response = await _httpClient
           .get(authenticatedUrl, headers: headers)
           .timeout(ApiConstants.requestTimeout);
 
@@ -4916,12 +4934,16 @@ class ApiService {
 
   RewardCoupon _mapRewardCouponFromApi(Map<String, dynamic> json) {
     final rewardDetails = json['reward_details'] is Map<String, dynamic>
-        ? Map<String, dynamic>.from(json['reward_details'] as Map<String, dynamic>)
+        ? Map<String, dynamic>.from(
+            json['reward_details'] as Map<String, dynamic>,
+          )
         : json['reward_details'] is Map
         ? Map<String, dynamic>.from(json['reward_details'] as Map)
         : const <String, dynamic>{};
     final couponDetails = json['coupon_details'] is Map<String, dynamic>
-        ? Map<String, dynamic>.from(json['coupon_details'] as Map<String, dynamic>)
+        ? Map<String, dynamic>.from(
+            json['coupon_details'] as Map<String, dynamic>,
+          )
         : json['coupon_details'] is Map
         ? Map<String, dynamic>.from(json['coupon_details'] as Map)
         : const <String, dynamic>{};
@@ -5068,12 +5090,24 @@ class ApiService {
         if (normalized.isEmpty) {
           continue;
         }
-        if (<String>{'true', '1', 'yes', 'claimed', 'scratched', 'revealed', 'unlocked'}
-            .contains(normalized)) {
+        if (<String>{
+          'true',
+          '1',
+          'yes',
+          'claimed',
+          'scratched',
+          'revealed',
+          'unlocked',
+        }.contains(normalized)) {
           return true;
         }
-        if (<String>{'false', '0', 'no', 'pending', 'locked'}
-            .contains(normalized)) {
+        if (<String>{
+          'false',
+          '0',
+          'no',
+          'pending',
+          'locked',
+        }.contains(normalized)) {
           return false;
         }
       }
@@ -5145,11 +5179,7 @@ class ApiService {
         title,
       ], fallback: title);
 
-      return RewardRuleItem(
-        id: id,
-        title: title,
-        subtitle: subtitle,
-      );
+      return RewardRuleItem(id: id, title: title, subtitle: subtitle);
     }).toList();
   }
 
@@ -5169,7 +5199,7 @@ class ApiService {
           'Authorization': 'Bearer $accessToken',
       };
 
-      final response = await http
+      final response = await _httpClient
           .put(authenticatedUrl, headers: headers, body: jsonEncode(body))
           .timeout(ApiConstants.requestTimeout);
 
@@ -5208,7 +5238,7 @@ class ApiService {
           'Authorization': 'Bearer $accessToken',
       };
 
-      final response = await http
+      final response = await _httpClient
           .put(authenticatedUrl, headers: headers)
           .timeout(ApiConstants.requestTimeout);
 
@@ -5250,7 +5280,7 @@ class ApiService {
           'Authorization': 'Bearer $accessToken',
       };
 
-      final response = await http
+      final response = await _httpClient
           .post(authenticatedUrl, headers: headers, body: jsonEncode(body))
           .timeout(ApiConstants.requestTimeout);
 

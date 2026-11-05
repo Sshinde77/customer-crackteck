@@ -5,7 +5,9 @@ class PanCardResponse {
 
   factory PanCardResponse.fromJson(Map<String, dynamic> json) {
     return PanCardResponse(
-      panCard: json['pan_card'] != null ? PanCard.fromJson(json['pan_card']) : null,
+      panCard: json['pan_card'] != null
+          ? PanCard.fromJson(json['pan_card'])
+          : null,
     );
   }
 }
@@ -32,7 +34,9 @@ class PanCard {
   factory PanCard.fromJson(Map<String, dynamic> json) {
     return PanCard(
       id: json['id'],
-      customerId: json['customer_id'] is String ? int.tryParse(json['customer_id']) : json['customer_id'],
+      customerId: json['customer_id'] is String
+          ? int.tryParse(json['customer_id'])
+          : json['customer_id'],
       panNumber: json['pan_number'],
       panCardFrontPath: json['pan_card_front_path'],
       panCardBackPath: json['pan_card_back_path'],

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../constants/api_constants.dart';
 import '../constants/app_colors.dart';
 import '../routes/app_routes.dart';
 import '../provider/banner_provider.dart';
@@ -290,9 +291,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                   setState(() => _bannerIndex = index),
                               itemBuilder: (_, index) {
                                 final banner = provider.banners[index];
-                                final imageUrl = banner.bannerPath != null
-                                    ? "https://crackteck.co.in/${banner.bannerPath}"
-                                    : "";
+                                final imageUrl = ApiConstants.resolveImageUrl(
+                                  banner.bannerPath,
+                                );
                                 return _promoBanner(imageUrl);
                               },
                             ),
@@ -401,9 +402,9 @@ class _HomeScreenState extends State<HomeScreen> {
             categoryId: c.id,
             label: c.name!.trim(),
             slug: c.slug,
-            imageUrl: c.image != null
-                ? 'https://crackteck.co.in/${c.image}'
-                : null,
+            imageUrl: c.image == null
+                ? null
+                : ApiConstants.resolveImageUrl(c.image),
           ),
         )
         .toList();
@@ -472,59 +473,54 @@ class _HomeScreenState extends State<HomeScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.flash_on, color: Colors.white, size: 28),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(
-                    'CRACKTECK',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                      fontStyle: FontStyle.italic,
-                      letterSpacing: 1.2,
-                    ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: SizedBox(
+                height: 36,
+                child: Image.asset(
+                  'assests/logo-light.png',
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) => const Icon(
+                    Icons.broken_image_outlined,
+                    color: AppColors.primary,
+                    size: 22,
                   ),
                 ),
-                const Text(
-                  '®',
-                  style: TextStyle(color: Colors.white, fontSize: 10),
-                ),
-              ],
+              ),
             ),
           ),
-          InkWell(
-            onTap: () {
-              Navigator.pushNamed(context, AppRoutes.notification);
-            },
-            child: Stack(
-              children: [
-                const Icon(
-                  Icons.notifications_none_rounded,
-                  color: Colors.white,
-                  size: 28,
-                ),
-                Positioned(
-                  right: 2,
-                  top: 2,
-                  child: Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: const BoxDecoration(
-                      color: Colors.red,
-                      shape: BoxShape.circle,
-                    ),
-                    constraints: const BoxConstraints(
-                      minWidth: 8,
-                      minHeight: 8,
+          SizedBox(
+            width: 48,
+            height: 48,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () {
+                Navigator.pushNamed(context, AppRoutes.notification);
+              },
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  const Icon(
+                    Icons.notifications_none_rounded,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+                  Positioned(
+                    right: 10,
+                    top: 10,
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        color: Colors.red,
+                        shape: BoxShape.circle,
+                      ),
+                      constraints: const BoxConstraints(
+                        minWidth: 8,
+                        minHeight: 8,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
@@ -572,7 +568,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: item.imageUrl != null
                 ? Image.network(
-                    item.imageUrl!,
+                    ApiConstants.resolveImageUrl(item.imageUrl),
                     fit: BoxFit.contain,
                     errorBuilder: (context, error, stackTrace) => const Icon(
                       Icons.image_not_supported,
@@ -603,7 +599,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: Image.network(
-        imageUrl,
+        ApiConstants.resolveImageUrl(imageUrl),
         fit: BoxFit.cover,
         width: double.infinity,
         loadingBuilder: (context, child, loadingProgress) {

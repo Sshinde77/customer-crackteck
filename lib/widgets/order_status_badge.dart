@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 import '../utils/order_status_utils.dart';
 
 class OrderStatusBadge extends StatelessWidget {
-  const OrderStatusBadge({
-    super.key,
-    required this.status,
-  });
+  const OrderStatusBadge({super.key, required this.status});
 
   final String? status;
 

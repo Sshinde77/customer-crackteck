@@ -60,7 +60,10 @@ class CompanyProvider extends ChangeNotifier {
       return response;
     } catch (e) {
       debugPrint("Error saving company details: $e");
-      return ApiResponse(success: false, message: 'Failed to save company details');
+      return ApiResponse(
+        success: false,
+        message: 'Failed to save company details',
+      );
     } finally {
       _isLoading = false;
       notifyListeners();

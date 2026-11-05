@@ -502,13 +502,13 @@ class _StatusBadge extends StatelessWidget {
 Color _statusColor(String status) {
   switch (status.toLowerCase()) {
     case 'paid':
-      return Colors.green;
+      return AppColors.primary;
     case 'unpaid':
       return Colors.red;
     case 'sent':
       return Colors.orange;
     default:
-      return Colors.blueGrey;
+      return AppColors.primary;
   }
 }
 

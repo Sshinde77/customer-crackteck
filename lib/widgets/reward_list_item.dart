@@ -30,9 +30,7 @@ class RewardListItem extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.primary.withOpacity(0.08),
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(
-                color: AppColors.primary.withOpacity(0.12),
-              ),
+              border: Border.all(color: AppColors.primary.withOpacity(0.12)),
             ),
             child: Text(
               reward.scratched ? 'Unlocked' : 'Pending',

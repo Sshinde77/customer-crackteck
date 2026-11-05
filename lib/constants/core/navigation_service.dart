@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../../routes/app_routes.dart';
 import 'secure_storage_service.dart';
 
-
-
 /// Global navigation service to allow non-UI layers to trigger
 /// navigation without tight coupling to widget contexts.
 class NavigationService {
@@ -25,10 +23,7 @@ class NavigationService {
     final navigator = navigatorKey.currentState;
     if (navigator == null) return;
 
-    navigator.pushNamedAndRemoveUntil(
-      AppRoutes.login,
-      (route) => false,
-    );
+    navigator.pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
   }
 
   static String resolveHomeRoute({int? roleId}) {
@@ -65,4 +60,3 @@ class NavigationService {
       ..showSnackBar(snackBar);
   }
 }
-
