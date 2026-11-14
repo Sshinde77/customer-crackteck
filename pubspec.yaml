@@ -79,14 +79,6 @@ dev_dependencies:
 flutter:
   assets:
     - docs/privacy_policy_and_terms.md
-
-  # The following line ensures that the Material Icons font is
-  # included with your application, so that you can use the icons in
-  # the material Icons class.
-  uses-material-design: true
-
-  # To add assets to your application, add an assets section, like this:
-  assets:
     - assests/Bio_metric.png
     - assests/cctv.png
     - assests/computer.png
@@ -100,7 +92,10 @@ flutter:
     - assests/logo.png
     - assests/logo-light.png
 
-
+  # The following line ensures that the Material Icons font is
+  # included with your application, so that you can use the icons in
+  # the material Icons class.
+  uses-material-design: true
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
